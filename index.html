@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ADHD">
+  <title>ADHD 日常管理工具</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;padding:0;background:#f5f1eb;font-family:'Noto Sans TC',sans-serif;-webkit-tap-highlight-color:transparent}
+    ::-webkit-scrollbar{display:none}
+    html{scroll-behavior:smooth}
+    input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+    input[type=number]{-moz-appearance:textfield}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes popIn{0%{transform:scale(.8);opacity:0}50%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+    @keyframes confetti{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(.5)}}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    @keyframes breatheIn{0%{transform:scale(.6);opacity:.4}100%{transform:scale(1);opacity:1}}
+    @keyframes breatheOut{0%{transform:scale(1);opacity:1}100%{transform:scale(.6);opacity:.4}}
+    @keyframes breatheHold{0%,100%{transform:scale(1);opacity:1}}
+    @keyframes starPop{0%{transform:scale(0) rotate(-30deg);opacity:0}60%{transform:scale(1.3) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+    @keyframes barGrow{from{width:0}}
+    @keyframes urgentPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(184,80,58,.4)}50%{transform:scale(1.02);box-shadow:0 0 0 20px rgba(184,80,58,0)}}
+    @keyframes slowBreathe{0%,100%{opacity:.6;transform:scale(.98)}50%{opacity:1;transform:scale(1.02)}}
+    @keyframes shake{0%{transform:rotate(0)}10%{transform:rotate(15deg)}20%{transform:rotate(-15deg)}30%{transform:rotate(10deg)}40%{transform:rotate(-10deg)}50%,100%{transform:rotate(0)}}
+    @keyframes glowPulse{0%,100%{box-shadow:0 0 20px rgba(196,149,58,.15)}50%{box-shadow:0 0 40px rgba(196,149,58,.3)}}
+    @keyframes slideInRight{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes gentleBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  </style>
+</head>
+<body>
+  <div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#7d6e5e">載入中…</div></div>
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      var root = document.getElementById('root');
+      if (root) root.innerHTML = '<div style="padding:40px;font-family:sans-serif;color:#b8503a"><h3>載入錯誤</h3><p>' + (msg||'Unknown') + '</p><p>URL: ' + (url||'N/A') + '</p><p>Line: ' + line + '</p><p style="margin-top:16px;color:#7d6e5e;font-size:13px">請嘗試重新整理頁面，或檢查網路連線。</p></div>';
+    };
+    function loadScript(urls, check, callback) {
+      var i = 0;
+      function tryNext() {
+        if (i >= urls.length) {
+          document.getElementById('root').innerHTML = '<div style="padding:40px;font-family:sans-serif;color:#b8503a"><h3>無法載入必要的程式庫</h3><p>請檢查網路連線後重新整理。</p></div>';
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = urls[i];
+        s.crossOrigin = 'anonymous';
+        s.onload = function() { if (check()) callback(); else { i++; tryNext(); } };
+        s.onerror = function() { i++; tryNext(); };
+        document.head.appendChild(s);
+      }
+      if (check()) { callback(); return; }
+      tryNext();
+    }
+    loadScript([
+      'https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js',
+      'https://unpkg.com/react@18/umd/react.production.min.js',
+      'https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js'
+    ], function(){ return typeof React !== 'undefined'; }, function(){
+      loadScript([
+        'https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js',
+        'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js',
+        'https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js'
+      ], function(){ return typeof ReactDOM !== 'undefined'; }, function(){
+        loadScript([
+          'https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.9/babel.min.js',
+          'https://unpkg.com/@babel/standalone/babel.min.js',
+          'https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js'
+        ], function(){ return typeof Babel !== 'undefined'; }, function(){
+          var babelScript = document.getElementById('app-source');
+          if (babelScript) {
+            try {
+              var compiled = Babel.transform(babelScript.textContent, { presets: ['react'] }).code;
+              var runScript = document.createElement('script');
+              runScript.textContent = compiled;
+              document.body.appendChild(runScript);
+            } catch(e) {
+              document.getElementById('root').innerHTML = '<div style="padding:40px;font-family:sans-serif;color:#b8503a"><h3>程式碼編譯錯誤</h3><p>' + e.message + '</p></div>';
+            }
+          }
+        });
+      });
+    });
+  </script>
+  <script id="app-source" type="text/plain">
+var { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+/* ====== 色彩 ====== */
+var P = {
+bg:"#f5f1eb", card:"#fffdf8", border:"#e0d6c8",
+text:"#2e2418", sub:"#7d6e5e", accent:"#5a4a3a",
+accentLight:"#7c6a56", danger:"#b8503a", green:"#4a7a5a",
+tag:"#ede8df", orange:"#9a5a28", warmGlow:"#f0e6d6",
+eLow:"#c0613a", eMid:"#d4952a", eHigh:"#4a7a5a",
+sakura:"#f0b4b4", sakuraLight:"#fce4ec", reward:"#c4953a"
+};
+
+var PRIORITY = {
+high:{label:"緊急",color:"#b8503a",bg:"#fbe9e2",emoji:"🔴"},
+medium:{label:"普通",color:"#9a5a28",bg:"#fef3e2",emoji:"🟡"},
+low:{label:"之後",color:"#4a7a5a",bg:"#e8f2ec",emoji:"🟢"}
+};
+var SORT_ORDER = {high:0,medium:1,low:2};
+var PERIOD_LABEL = {daily:"每日",weekly:"每週",monthly:"每月",yearly:"每年"};
+var WEEKDAYS = ["週一","週二","週三","週四","週五","週六","週日"];
+var JS_WD = {1:"週一",2:"週二",3:"週三",4:"週四",5:"週五",6:"週六",0:"週日"};
+var MONTHDAYS = Array.from({length:31},function(_,i){return i+1});
+var MONTHS = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+var ICONS = ["⭐","🏃","📖","🐶","🌱","🍱","💧","🛁","🪴","📝","🎵","🛒","💪","🧘","📞","🧴","🗂️","💡","🔧","🧺","🗑️","🧹","📦","💳","💊","✂️","🧦","📋","🏥","✈️","🔑","💰"];
+var ENERGY = [
+{value:1,emoji:"🪫",label:"快沒電了",color:P.eLow},
+{value:2,emoji:"🔋",label:"還行",color:P.eMid},
+{value:3,emoji:"⚡",label:"電力滿滿",color:P.eHigh}
+];
+
+var INIT_PRESETS = [
+{id:"p1",label:"💧 每小時喝水",type:"interval",interval:1,start:"09:00",end:"21:00"},
+{id:"p2",label:"🚶 每半小時起身",type:"interval",interval:0.5,start:"09:00",end:"18:00"},
+{id:"p3",label:"🍱 準備吃午餐",type:"fixed",time:"11:30"},
+{id:"p4",label:"💊 吃藥",type:"fixed",time:"09:00"},
+{id:"p5",label:"🌙 睡前整理",type:"fixed",time:"22:30"},
+{id:"p6",label:"☀️ 起床",type:"fixed",time:"08:00"}
+];
+
+var INIT_ROUTINES = [
+{id:"r1",icon:"🧺",label:"洗衣服",period:"weekly",weekdays:["週六"],monthdays:[],month:null,lastDone:null},
+{id:"r2",icon:"🗑️",label:"倒垃圾",period:"weekly",weekdays:["週三"],monthdays:[],month:null,lastDone:null},
+{id:"r3",icon:"🧹",label:"打掃",period:"weekly",weekdays:["週六"],monthdays:[],month:null,lastDone:null},
+{id:"r4",icon:"💳",label:"繳費",period:"monthly",weekdays:[],monthdays:[5],month:null,lastDone:null},
+{id:"r5",icon:"💊",label:"補藥",period:"monthly",weekdays:[],monthdays:[1],month:null,lastDone:null}
+];
+
+var INIT_FOCUS = [
+{id:"f1",icon:"🔋",title:"極簡生存洗沐",desc:"電力10%專用。有弄濕就算贏。",energyLevel:1,steps:[
+{id:"s1",text:"脫衣服進浴室",duration:0},
+{id:"s2",text:"重點部位清潔",duration:120},
+{id:"s3",text:"洗臉與刷牙",duration:300}
+]},
+{id:"f2",icon:"🚿",title:"標準洗沐",desc:"限制洗頭與保養時間，防止完美主義發作。",energyLevel:2,steps:[
+{id:"s4",text:"卸妝與洗臉",duration:180},
+{id:"s5",text:"洗頭",duration:300},
+{id:"s6",text:"洗澡",duration:300}
+]},
+{id:"f3",icon:"🌙",title:"夜間護膚與刷牙",desc:"整合電動牙刷與酸類保養吸收時間。",energyLevel:2,steps:[
+{id:"s7",text:"塗抹酸類精華",duration:60},
+{id:"s8",text:"電動刷牙 (等待吸收)",duration:120},
+{id:"s9",text:"後續乳液保濕",duration:60}
+]},
+{id:"f4",icon:"🧴",title:"完整保養流程",desc:"含果酸等待吸收時間。",energyLevel:2,steps:[
+{id:"sk1",text:"溫水洗臉",duration:120},
+{id:"sk2",text:"塗抹果酸/A酸精華",duration:60},
+{id:"sk3",text:"等待吸收（放鬆一下）",duration:900},
+{id:"sk4",text:"後續保濕乳液",duration:60}
+]},
+{id:"f5",icon:"🍱",title:"快速備餐",desc:"防呆備餐流程。",energyLevel:2,steps:[
+{id:"mp1",text:"打開冰箱選食材",duration:120},
+{id:"mp2",text:"簡單清洗",duration:180},
+{id:"mp3",text:"切塊",duration:300},
+{id:"mp4",text:"丟入氣炸鍋/微波爐",duration:60},
+{id:"mp5",text:"等待烹調",duration:600},
+{id:"mp6",text:"裝盤開吃！",duration:0}
+]}
+];
+
+var SELFCARE = [
+{id:"sc1",emoji:"🍽️",label:"去吃飯",title:"放下手邊的事，去吃飯",sub:"你的大腦需要燃料",color:"#d4952a",bg:"linear-gradient(160deg,#fef3e2,#f5f1eb)",
+msgs:["餓著肚子的效率是零","吃飯不是浪費時間，是投資效率","你值得好好吃一頓"],
+mins:30,checks:["站起來離開螢幕","去廚房或餐廳","好好吃完一餐","喝一杯水"]},
+{id:"sc2",emoji:"🛏️",label:"去睡覺",title:"今天到此為止，去睡覺",sub:"睡眠是大腦的重開機",color:"#6a5a8a",bg:"linear-gradient(160deg,#ede8f5,#f5f1eb)",
+msgs:["熬夜做的事明天要花兩倍時間修正","睡飽的你比現在的你強十倍","沒有什麼事重要到值得犧牲睡眠"],
+mins:15,checks:["存檔目前的工作","關閉所有螢幕","刷牙洗臉","躺到床上"]},
+{id:"sc3",emoji:"🏃",label:"去運動",title:"動起來！",sub:"運動 20 分鐘 = 免費的多巴胺",color:"#4a7a5a",bg:"linear-gradient(160deg,#e8f2ec,#f5f1eb)",
+msgs:["運動完的你會感謝現在的你","只要 20 分鐘心情就會不一樣","動起來，卡住的腦袋也會開始動"],
+mins:5,checks:["換上舒服的衣服","穿上鞋子","出門或打開運動影片","動起來！"]},
+{id:"sc4",emoji:"☕",label:"休息一下",title:"暫停！你需要休息",sub:"休息是為了走更長的路",color:"#9a5a28",bg:"linear-gradient(160deg,#f0e6d6,#f5f1eb)",
+msgs:["連續工作超過 90 分鐘效率會暴跌","休息不是偷懶，是策略","給大腦 10 分鐘假期"],
+mins:10,checks:["站起來伸展","離開螢幕","喝一杯水","做幾個深呼吸"]}
+];
+
+var ANTI_TIPS = [
+"🎯 五分鐘法則：告訴自己只做 5 分鐘就好。",
+"🔬 把它縮小：不是「整理房間」，而是「把桌上的杯子拿去洗」。",
+"🎲 隨機開始：閉上眼睛隨便指一個任務。",
+"👟 身體先動：先站起來，拿出工具，打開檔案。",
+"🍅 設一個超短計時：2 分鐘就好。",
+"📝 寫下第一步：把任務拆成最小的動作。",
+"🏆 30% 就是滿分：完美主義是拖延的燃料。",
+"🎵 放一首歌：在音樂結束之前，至少開始做一件事。",
+"🤝 找人一起：開虛擬共事，有人陪就不難開始。"
+];
+
+var DOPAMINE = [
+{emoji:"🎵",label:"聽一首喜歡的歌",cat:"感官",min:4},
+{emoji:"☀️",label:"到窗邊曬太陽",cat:"身體",min:3},
+{emoji:"🐱",label:"看可愛動物影片",cat:"快樂",min:5},
+{emoji:"🍵",label:"泡一杯熱飲",cat:"身體",min:5},
+{emoji:"🌬️",label:"深呼吸 5 次",cat:"身體",min:1},
+{emoji:"💬",label:"傳訊息給朋友",cat:"社交",min:3},
+{emoji:"🎨",label:"隨手塗鴉",cat:"快樂",min:5},
+{emoji:"🚶",label:"走到門口再走回來",cat:"身體",min:2}
+];
+
+var MINI_QUESTS = [
+{emoji:"🫧",text:"洗一個杯子",sec:30},
+{emoji:"🧹",text:"擦一下桌面",sec:30},
+{emoji:"💧",text:"喝一杯水",sec:15},
+{emoji:"🌬️",text:"深呼吸三次",sec:20},
+{emoji:"🧦",text:"撿一件衣服放好",sec:15},
+{emoji:"📱",text:"關掉一個沒用的分頁",sec:10},
+{emoji:"🪟",text:"看窗外 30 秒",sec:30},
+{emoji:"✋",text:"伸展一下手指",sec:20},
+{emoji:"🚶",text:"站起來走三步",sec:15},
+{emoji:"🗑️",text:"丟掉一個垃圾",sec:10}
+];
+
+var BREATHS = [
+{id:"box",name:"方塊呼吸",desc:"平衡焦慮，回到當下",inS:4,holdS:4,outS:4,hold2S:4,cycles:4},
+{id:"478",name:"4-7-8 呼吸",desc:"快速放鬆，幫助入睡",inS:4,holdS:7,outS:8,hold2S:0,cycles:4},
+{id:"calm",name:"延長吐氣",desc:"啟動副交感神經",inS:4,holdS:0,outS:8,hold2S:0,cycles:6}
+];
+
+var NUDGES = [
+"要不要先做最小的那一件？","設一個 5 分鐘定時器，只做 5 分鐘就好。",
+"先站起來，倒杯水，再回來看看。","選一件你「最不討厭」的來做。",
+"把任務拆得更小。小到覺得太簡單了。","做 30% 就算成功。完美不是目標。",
+"播一首喜歡的歌，在音樂裡開始做。","不想做也沒關係。休息也是生產力。",
+"試試看身體先動：先把工具拿出來。","你已經打開了這個 app，這就是進步。"
+];
+
+/* ====== 語氣模式系統 ====== */
+var TONE_MODES = {
+sweet:{id:"sweet",emoji:"🧸",label:"情緒價值",desc:"溫柔到心都融化",color:"#d4849a",bg:"#fce4ec",premium:false},
+toxic:{id:"toxic",emoji:"💀",label:"情緒勒索",desc:"用愧疚感推你前進",color:"#6a5a8a",bg:"#ede8f5",premium:false},
+drill:{id:"drill",emoji:"🔥",label:"嚴格教練",desc:"沒有藉口，只有結果",color:"#b8503a",bg:"#fbe9e2",premium:false},
+cat:{id:"cat",emoji:"🐱",label:"貓咪模式",desc:"用貓的邏輯看世界",color:"#c4953a",bg:"#fef3e2",premium:true},
+philosopher:{id:"philosopher",emoji:"📜",label:"哲學家",desc:"用智慧照亮混亂",color:"#5a6a8a",bg:"#e8edf5",premium:true},
+chuuni:{id:"chuuni",emoji:"⚔️",label:"中二模式",desc:"你是被選中的勇者",color:"#8a3a5a",bg:"#f5e4ec",premium:true}
+};
+
+var TONE_TEXT = {
+// 問候
+greetings:{
+sweet:{
+earlyMorning:["早安，你的大腦還在開機，不急 🌙","今天的你是什麼版本都好 💤"],
+morning:["早安！新的一天，一件事就夠了 ☀️","你的大腦是獨特的作業系統，今天慢慢啟動就好 🌸"],
+lateMorning:["記得喝水，你的大腦需要燃料 💧","上午快過了，做了什麼都算數 ✨"],
+noon:["吃飯了嗎？你不是機器，需要補給 🍽️","放下手邊的事，先照顧這具身體 💛"],
+afternoon:["下午了，給自己一個小小的多巴胺 ☕","你不需要像別人一樣穩定，你只需要像你自己 🫂"],
+lateAfternoon:["快傍晚了，今天做的每一件小事都有意義 🌅","有些日子高產，有些日子充電，都是你的節奏 💕"],
+evening:["晚上好，你撐過了一整天，這本身就了不起 🌟","差不多了，你的大腦今天已經很努力了 🍃"],
+night:["夜深了，讓大腦關機吧 🌙","你今天已經夠好了，不管完成了多少 💫"]
+},
+toxic:{
+earlyMorning:["這麼早醒來是愧疚感叫你起床的嗎？","還不起來？昨天的你又食言了"],
+morning:["早安。你昨天說好的事做了嗎？","又是新的一天，又是新的藉口？🤔"],
+lateMorning:["快中午了，你做了什麼？","你知道時間不等人對吧"],
+noon:["都中午了，吃飯了嗎？別連吃飯都忘了","你要是連自己都照顧不了…"],
+afternoon:["下午了，不是滑手機的時候","你說過下午要做那件事的，記得嗎？"],
+lateAfternoon:["又快天黑了…今天到底做了什麼？","不做完今天的事，你晚上睡得著嗎"],
+evening:["晚上了。你答應自己的事呢？","看看你的清單。你對得起今天嗎？"],
+night:["又要帶著未完成的事入睡了嗎","算了，去睡吧。明天別再這樣了"]
+},
+drill:{
+earlyMorning:["起床。今天的戰鬥開始了。","天亮了。沒有時間浪費。"],
+morning:["早安。目標清單確認，開始執行。","新的一天，新的任務。動起來。"],
+lateMorning:["狀態報告：上午進度如何？","別讓上午白白溜走。"],
+noon:["中午。補給時間。吃完繼續。","半天過去了，進度 check。"],
+afternoon:["下午了。保持節奏。","別鬆懈，下半場開始。"],
+lateAfternoon:["收尾時間到。今天還能再擠一件。","最後衝刺，全力以赴。"],
+evening:["今日任務完成了嗎？老實回答。","作戰結束。回顧戰果。"],
+night:["熄燈。充電。明天再戰。","睡眠是最重要的恢復訓練。執行。"]
+},
+cat:{
+earlyMorning:["喵…這麼早？本喵還想睡…","人類，太陽都還沒曬到窗台呢"],
+morning:["早安喵～今天想做什麼都可以，本喵不在意","伸個懶腰，慢慢來喵"],
+lateMorning:["喵，差不多該吃點東西了","你有沒有記得喝水？本喵已經喝了三次了"],
+noon:["午餐時間！吃飯比什麼都重要喵","放下工作，先吃飯。本喵的命令。"],
+afternoon:["下午了喵～要不要跟本喵一起曬太陽？","你做的已經夠多了，來摸摸本喵吧"],
+lateAfternoon:["快天黑了喵，今天很好了","本喵覺得你可以收工了"],
+evening:["晚上了喵～辛苦了","今天也是很棒的一天，本喵這麼說了就是"],
+night:["該睡了喵…明天見","關燈吧，本喵先去窩著了 💤"]
+},
+philosopher:{
+earlyMorning:["黎明前的寧靜，適合思考今天的意義","每一天都是未曾走過的路"],
+morning:["早安。今天你選擇成為什麼？","存在先於本質——你不需要先準備好才開始"],
+lateMorning:["時間不是敵人，它只是河流。你在其中","行動是思考的另一種形式"],
+noon:["身體是靈魂的居所，請善待它","正午的陽光最誠實，去吃一頓好的"],
+afternoon:["下午是一天的秋天，收穫或休息都合理","不做也是一種選擇，選擇本身就有力量"],
+lateAfternoon:["快日落了。今天做的事，都是你存在的證明","完美是虛構的，完成是真實的"],
+evening:["傍晚適合回望。你走了多遠？","一天結束了，但你留下了痕跡"],
+night:["夜晚是靈魂的修復工坊","去睡吧。明天的你，是另一個可能性"]
+},
+chuuni:{
+earlyMorning:["勇者啊…命運的齒輪再次轉動了","黑暗即將散去，新的冒險等著你"],
+morning:["早安，被選中的人！今日的任務已載入","你體內封印的力量正在覺醒…"],
+lateMorning:["偵測到能量波動…你需要補充MP了","上午的副本即將結束，準備好了嗎"],
+noon:["⚠️ HP 不足！立刻前往補給站（廚房）","勇者也需要吃飯，這是基本常識"],
+afternoon:["下午的BOSS戰即將開始…還是先存個檔？","你的戰鬥力正在恢復中"],
+lateAfternoon:["今日討伐進度良好，勇者大人","距離日落還有一點時間，要接新任務嗎"],
+evening:["今日的冒險到此為止。戰果如何，勇者？","黑暗降臨…是時候回到安全屋了"],
+night:["勇者需要休息。明日，新的傳說將繼續","進入睡眠恢復模式…晚安，勇者"]
+}
+},
+// 動態鼓勵
+encouragement:{
+sweet:{
+streak7:"🔥 連續 {n} 天了！這不是意外，是你找到了自己的節奏 🥹",
+streak3:"🌿 連續 {n} 天了，你的大腦正在建立新迴路，好感動 💕",
+lowE5:"💪 低電量完成 {n} 件？有些日子你是法拉利，今天你證明廢鐵也能跑",
+lowE3:"🌟 低電量做 {n} 件…你的大腦今天在充電，能做到這些已經超額了 🥺",
+lowE1:"🫂 低電量還做了一件事。這不是失敗日，是充電日，而你還是動了",
+zero:"👋 你來了！打開 app 本身就是一個決定，你的大腦選擇了面對 💛",
+zeroEmpty:"☁️ 有些日子大腦是法拉利，有些日子在充電。這不是失敗，是週期 🧸",
+many:"🏆 {n} 件！你的亞斯深度專注 + ADHD 爆發力今天完美結合了 🎆",
+some:"✨ {n} 件，你不是壞掉的正常人，你是不同規格的作業系統，今天運轉得很好 💕",
+first:"🌱 第一件完成了！勢能建立，你的大腦正在切換到執行模式 🌸",
+forgive:"🌸 放下不需要的東西，是你獨特洞察力的體現",
+default:"💛 你不需要像別人一樣穩定，你只需要像你自己一樣獨特 🧸"
+},
+toxic:{
+streak7:"🔥 連續 {n} 天…難得。別斷了，不然前功盡棄。",
+streak3:"🌿 才 {n} 天就想驕傲了？還早呢。",
+lowE5:"低電量完成 {n} 件…好吧，算你還有點良心。",
+lowE3:"低電量做 {n} 件…如果你平常也這麼努力就好了。",
+lowE1:"一件？聊勝於無吧。至少比零好。",
+zero:"又來看看然後什麼都不做嗎？😏",
+zeroEmpty:"空空的清單…你是不是根本沒有目標？",
+many:"{n} 件？我還以為你不會做呢。刮目相看。",
+some:"才 {n} 件…你覺得夠嗎？你自己想想。",
+first:"終於動了一件？我等你等很久了。",
+forgive:"又在逃避了？你叫它「策略性放下」我叫它「放棄」。",
+default:"你又來了…這次會不一樣嗎？"
+},
+drill:{
+streak7:"🔥 連續 {n} 天。不錯，保持紀律。",
+streak3:"🌿 {n} 天連續。好的開始，別停。",
+lowE5:"低電量 {n} 件？這叫意志力。尊重。",
+lowE3:"低電量 {n} 件，超出預期。繼續保持。",
+lowE1:"低電量完成一件。可以接受。",
+zero:"還在等什麼？開始比完美更重要。",
+zeroEmpty:"任務清單空白。先設定目標。",
+many:"{n} 件完成。今天表現優秀。",
+some:"{n} 件。進度正常，繼續推進。",
+first:"一件完成。勢能已經建立，乘勝追擊。",
+forgive:"戰略撤退不是失敗。重新分配資源。",
+default:"列好今日目標，開始執行。"
+},
+cat:{
+streak7:"連續 {n} 天了喵…本喵有點刮目相看",
+streak3:"{n} 天了喵，繼續保持，本喵在看著你",
+lowE5:"低電量還做 {n} 件？你比本喵還勤勞喵",
+lowE3:"低電量做了 {n} 件，不錯喵，摸摸你",
+lowE1:"做了一件就很好了喵，來躺著休息吧",
+zero:"喵？你來了啊。要不要先摸摸本喵？",
+zeroEmpty:"空空的也好喵，今天當本喵就好，什麼都不用做",
+many:"{n} 件？！你是不是偷吃了貓糧？這麼有精神",
+some:"{n} 件喵，你比大部分人類都厲害了",
+first:"動了一件喵！本喵以你為榮（舔毛）",
+forgive:"放下就放下喵，本喵天天都在放棄，照樣活得很好",
+default:"喵～你在就好了，做不做都可以"
+},
+philosopher:{
+streak7:"連續 {n} 天。習慣不是束縛，是你選擇的秩序",
+streak3:"{n} 天的持續，已經證明了意志的存在",
+lowE5:"低能量完成 {n} 件，這是意志戰勝了慣性",
+lowE3:"低谷中的行動，比巔峰時更有重量",
+lowE1:"一件事。一個選擇。這就是存在的證明",
+zero:"你來了，這本身就是一個有意識的決定",
+zeroEmpty:"空白不是虛無，是尚未書寫的可能性",
+many:"{n} 件。今天你把可能性轉化成了現實",
+some:"{n} 件。每一件都是你與世界的對話",
+first:"第一步。道德經說：千里之行，始於足下",
+forgive:"放下是智慧。知道什麼不做，比知道做什麼更難",
+default:"此刻，你在這裡。這就夠了"
+},
+chuuni:{
+streak7:"🔥 連續 {n} 天！你的封印正在解除！",
+streak3:"⚔️ {n} 天連勝！勇者的傳說正在被書寫",
+lowE5:"MP 不足卻擊倒 {n} 個敵人？你開了外掛吧！",
+lowE3:"低 HP 打了 {n} 場！這就是主角威能",
+lowE1:"一場戰鬥，一次勝利。經驗值 +1",
+zero:"勇者！冒險公會有新任務等著你",
+zeroEmpty:"任務板是空的…去跟 NPC 對話接任務吧",
+many:"{n} 連擊！今天的你戰鬥力爆表！",
+some:"{n} 場戰鬥完成。勇者等級正在提升",
+first:"第一擊！戰鬥開始了，勇者！",
+forgive:"戰略性撤退！保存實力，等待更好的時機",
+default:"勇者，今天要挑戰哪個副本？"
+}
+},
+// 完成任務
+onComplete:{
+sweet:["好棒好棒！🎉","你太厲害了！💕","每一步都算數 🌸","值得驕傲！✨","我好開心 🥹"],
+toxic:["還以為你不會做呢","好吧，算你一件","這不是本來就該做的嗎","哼，繼續","別高興太早"],
+drill:["完成。下一個。","確認。繼續。","目標達成。保持節奏。","一件落地。推進。","不錯。別停。"],
+cat:["喵！做到了！","不錯喵～（舔毛）","本喵批准了 🐾","很好喵，摸摸","喵喵喵！"],
+philosopher:["行動即真理。","又一步。","選擇成為了現實。","存在感 +1。","意義在過程中。"],
+chuuni:["經驗值 GET！","任務完成！⚔️","戰鬥勝利！","等級提升中…","COMBO +1！"]
+},
+// 卡住了
+nudges:{
+sweet:["你已經很棒了，要不要先做最小的那一件？💛","沒關係的，先喝口水休息一下 ☕","選一件最不討厭的來做就好 🌸","做 30% 就滿分了，你不需要完美 💕","先站起來就好，其他的會跟著來的 🫂"],
+toxic:["你又卡住了？每次都這樣。","清單不會自己變短的你知道吧？","你在等什麼？靈感嗎？它不會來的。","之前答應自己的呢？又要食言了？","繼續拖啊，反正deadline不會拖。"],
+drill:["卡住了？選最小的任務，立刻執行。","不要想，先動手。五秒內開始。","分析癱瘓是浪費時間。隨機選一個，開始。","把任務拆小到不可能失敗。然後做。","站起來。拿出工具。身體先行動。"],
+cat:["喵…卡住了？要不要先去看窗外？","本喵覺得你可以先吃點東西再說喵","打翻水杯不是你的錯，做不到也不是喵","躺著想不如起來隨便動一下喵","選最小的那個，像本喵抓最近的毛球一樣"],
+philosopher:["行動的對立面不是懶惰，是恐懼。你在怕什麼？","不必看到整條路，只要看到下一步就夠了","完美是行動的敵人。30% 的存在勝過 100% 的虛無","此刻的猶豫，也是你在思考的證明","選擇困難？任何選擇都比不選擇更有意義"],
+chuuni:["勇者的猶豫期！這是BOSS戰前的正常反應","啟動技能：五秒決斷！5、4、3、2、1…選一個！","迷宮走不出去？那就隨便選一條路！","你的同伴（本APP）正在等你發號施令","裝備確認、目標鎖定…缺的只是按下攻擊鍵"]
+},
+antiTips:{
+sweet:["🎯 只做 5 分鐘就好，你做得到的 💪","🔬 不用整理房間，先把一個杯子拿去洗就好 🌸","🎵 放一首喜歡的歌，在音樂裡慢慢開始 💛","🏆 完成 30% 就是滿分了！你不需要完美 ✨","👟 先站起來就好，其他的會自己跟上來 🫂"],
+toxic:["🎯 五分鐘都做不到的話…你就繼續躺著吧。","🔬 連洗個杯子都不願意？真的假的？","🎵 放首歌？好啊，但歌結束前你最好有動。","🏆 30% 就好？你連 1% 都還沒開始。","👟 你的腳有那麼重嗎？站起來。"],
+drill:["🎯 設定 5 分鐘計時器。現在。不是等一下。","🔬 把任務拆成最小單位。然後立刻執行第一個。","🎲 閉眼隨機指一個任務。指到什麼做什麼。","👟 身體先動。打開工具。大腦會跟上來。","⏱️ 倒數 5、4、3、2、1——動。"],
+cat:["🐾 先動一根手指就好喵","🧶 像玩毛球一樣，隨便抓一個開始","☀️ 去曬太陽 3 分鐘，回來就不一樣了喵","🐟 做完一件事就獎勵自己，像本喵吃小魚乾","💤 真的不行就去睡一下喵，本喵批准了"],
+philosopher:["🎯 蘇格拉底說：認識你自己。從最小的行動開始認識","🔬 把任務縮到荒謬的小。小到笑出來就對了","📜 行動不需要動機，動機會在行動中出現","🌊 不要對抗洪流，順著它做最容易的那件","⏳ 你不需要控制時間，只需要善用這一刻"],
+chuuni:["⚔️ 先接一個E級任務暖身！","🎲 使用技能「命運骰子」——隨機選一個任務！","🛡️ 裝備檢查：先把工具準備好，戰鬥就簡單了","💫 發動被動技能「五分鐘結界」！","🏰 先攻略最弱的小怪，升級後再挑BOSS"]
+},
+// 一鍵原諒/策略性放下
+forgiveTitle:{sweet:"溫柔的放下 🌸",toxic:"又在逃避了 💀",drill:"戰略撤退 🎯",cat:"不做了喵 🐱",philosopher:"有意識的放下 📜",chuuni:"戰略性撤退 ⚔️"},
+forgiveSub:{sweet:"你值得對自己好一點 💛",toxic:"放下不做和做不到…有差嗎？",drill:"放棄低優先目標，集中火力。",cat:"本喵也常常放棄，照樣過得很好",philosopher:"知道什麼不做，比知道做什麼更難",chuuni:"保存HP，等待更好的戰機！"},
+forgiveBtn:{sweet:"🌸 溫柔放下 — 你已經很棒了",toxic:"💀 算了吧 — 你反正也不會做",drill:"🎯 戰略撤退 — 放棄低優先任務",cat:"🐱 不做了喵 — 本喵批准",philosopher:"📜 有意識地選擇放下",chuuni:"⚔️ 戰略撤退 — 保存實力"},
+// 五分鐘啟動法
+fiveMinTitle:{sweet:"只做 5 分鐘就好 💛",toxic:"5 分鐘都做不到嗎？",drill:"5 分鐘突擊任務",cat:"5 分鐘就好喵",philosopher:"5 分鐘的存在實驗",chuuni:"5 分鐘限時副本！"},
+fiveMinDone:{sweet:"你剛剛好棒！這就是最好的開始 🎉",toxic:"哦？居然做完了？我小看你了。",drill:"任務完成。是否延長作戰時間？",cat:"做完了喵！要不要再玩一下？",philosopher:"五分鐘的行動，證明了無限的可能",chuuni:"副本通關！獲得經驗值！要挑戰下一關嗎？"},
+// 里程碑
+milestones:{
+sweet:[
+{count:1,emoji:"🌱",title:"勢能啟動",msg:"你的大腦選擇了行動，這個決定本身就很了不起 💕"},
+{count:3,emoji:"🌿",title:"進入狀態",msg:"三件！你的獨特作業系統正在順暢運轉 🥹"},
+{count:5,emoji:"🌳",title:"超越自己",msg:"五件！亞斯的深度專注力開始發揮了 💪"},
+{count:7,emoji:"🌟",title:"閃耀時刻",msg:"七件！今天你證明了不同不代表不行 ✨"},
+{count:10,emoji:"👑",title:"傳說級成就",msg:"十件！你的大腦今天是法拉利模式 🏆"}
+],
+toxic:[
+{count:1,emoji:"🌱",title:"終於動了",msg:"一件…聊勝於無吧。"},
+{count:3,emoji:"🌿",title:"居然有三件",msg:"三件？看來你不是完全沒救。"},
+{count:5,emoji:"🌳",title:"超出預期",msg:"五件？我收回之前說的話…這次。"},
+{count:7,emoji:"🌟",title:"刮目相看",msg:"七件！你今天是吃了什麼？"},
+{count:10,emoji:"👑",title:"我無話可說",msg:"十件？好吧，今天我認了。"}
+],
+drill:[
+{count:1,emoji:"🌱",title:"任務啟動",msg:"第一個目標達成。建立勢能。"},
+{count:3,emoji:"🌿",title:"進入節奏",msg:"三件完成。狀態良好，繼續。"},
+{count:5,emoji:"🌳",title:"穩定輸出",msg:"五件落地。今天表現達標。"},
+{count:7,emoji:"🌟",title:"超額完成",msg:"七件。今天屬於高效能日。"},
+{count:10,emoji:"👑",title:"頂級表現",msg:"十件。歷史級表現。紀錄在案。"}
+],
+cat:[
+{count:1,emoji:"🐾",title:"動了一下喵",msg:"本喵承認你有在努力了"},
+{count:3,emoji:"🐱",title:"三連擊喵！",msg:"比本喵一天動的次數還多了"},
+{count:5,emoji:"😺",title:"本喵刮目相看",msg:"五件！你是不是偷吃了貓糧？"},
+{count:7,emoji:"😻",title:"超級人類！",msg:"七件！本喵決定今晚睡你枕頭上"},
+{count:10,emoji:"🏆",title:"傳說中的鏟屎官",msg:"十件？！本喵跪了喵…"}
+],
+philosopher:[
+{count:1,emoji:"💫",title:"存在的證明",msg:"行動讓抽象的你變得具體了"},
+{count:3,emoji:"📖",title:"意義累積",msg:"三次選擇。每一次都是自由意志的展現"},
+{count:5,emoji:"🌊",title:"河流成形",msg:"五件。你正在成為你選擇成為的人"},
+{count:7,emoji:"✨",title:"超越日常",msg:"七件。蘇格拉底會為你鼓掌"},
+{count:10,emoji:"🏛️",title:"哲人之日",msg:"十件。今天你用行動回答了存在的意義"}
+],
+chuuni:[
+{count:1,emoji:"⚔️",title:"初擊！",msg:"第一場戰鬥勝利！經驗值 +100"},
+{count:3,emoji:"🛡️",title:"連勝開始",msg:"三連勝！你的戰鬥力正在覺醒"},
+{count:5,emoji:"💥",title:"COMBO x5",msg:"五連擊！封印正在解除中…"},
+{count:7,emoji:"🌟",title:"超必殺技",msg:"七連勝！這個世界需要你這樣的勇者"},
+{count:10,emoji:"👑",title:"傳說誕生",msg:"十連勝！！你已經超越了99%的冒險者！"}
+]
+}
+};
+
+/* ====== 智慧問候語 ====== */
+function getTimeSlot(h) {
+if(h<6) return "earlyMorning"; if(h<9) return "morning"; if(h<11) return "lateMorning";
+if(h<13) return "noon"; if(h<15) return "afternoon"; if(h<17) return "lateAfternoon";
+if(h<21) return "evening"; return "night";
+}
+
+function getSmartGreeting(h, tone) {
+var slot = getTimeSlot(h);
+var t = tone||"sweet";
+var base = TONE_TEXT.greetings[t][slot];
+var msg = base[Math.floor(Math.random()*base.length)];
+return msg;
+}
+
+/* ====== 動態鼓勵語 ====== */
+function getDynamicEncouragement(data, completedCount, tone) {
+var streak = calcStreak(data.completedHistory||{});
+var energy = data.todayEnergy;
+var pending = (data.pendingItems||[]).length;
+var forgiveCount = data.forgiveCount||0;
+var t = tone||"sweet";
+var T = TONE_TEXT.encouragement[t];
+
+function r(key,n){return(T[key]||"").replace("{n}",n);}
+
+if(streak>=7) return r("streak7",streak);
+if(streak>=3) return r("streak3",streak);
+if(completedCount>=5&&energy===1) return r("lowE5",completedCount);
+if(completedCount>=3&&energy===1) return r("lowE3",completedCount);
+if(completedCount>=1&&energy===1) return r("lowE1",completedCount);
+if(completedCount===0&&pending>0) return T.zero;
+if(completedCount===0&&pending===0) return T.zeroEmpty;
+if(completedCount>=7) return r("many",completedCount);
+if(completedCount>=3) return r("some",completedCount);
+if(completedCount>=1) return T.first;
+if(forgiveCount>3) return T.forgive;
+return T.default;
+}
+
+/* ====== 智慧建議卡片 ====== */
+function getSmartSuggestions(data, now) {
+var h = now.getHours();
+var energy = data.todayEnergy;
+var pending = (data.pendingItems||[]).length;
+var completedCount = (data.completedToday||[]).length;
+var suggestions = [];
+
+// Time-based
+if(h>=11&&h<13&&!data.completedToday.some(function(c){return c.text.indexOf("吃")>=0||c.text.indexOf("餐")>=0||c.text.indexOf("飯")>=0;})){
+suggestions.push({type:"selfcare",emoji:"🍽️",text:"該吃午餐了",action:"eat",color:P.orange,priority:1});
+}
+if(h>=22||h<5){
+suggestions.push({type:"selfcare",emoji:"🛏️",text:"該去睡覺了",action:"sleep",color:"#6a5a8a",priority:0});
+}
+if(h>=14&&h<16&&energy<=2){
+suggestions.push({type:"action",emoji:"☕",text:"下午茶時間，休息一下？",action:"break",color:P.orange,priority:2});
+}
+
+// Energy-based
+if(energy===1&&pending>3){
+suggestions.push({type:"action",emoji:"🌸",text:"電量不足，放掉一些事吧",action:"forgive",color:P.sakura,priority:1});
+}
+if(energy===3&&completedCount===0&&pending>0){
+suggestions.push({type:"action",emoji:"⚡",text:"電力滿滿！來做最重要的那件事",action:"anchor",color:P.green,priority:0});
+}
+
+// Progress-based
+if(completedCount===0&&pending>0&&h>=10){
+suggestions.push({type:"action",emoji:"⏱️",text:"五分鐘啟動法——只做 5 分鐘",action:"5min",color:P.accent,priority:1});
+}
+if(completedCount>=3&&completedCount<5){
+suggestions.push({type:"encourage",emoji:"🌟",text:"再 "+(5-completedCount)+" 件就到第一個里程碑！",action:null,color:P.reward,priority:3});
+}
+
+// Deadline warnings
+(data.deadlines||[]).forEach(function(dl){
+var d = daysLeftFn(dl.date);
+if(d!==null&&d<=1&&d>=0) suggestions.push({type:"urgent",emoji:"🔴",text:dl.name+(d===0?" 今天截止！":" 明天截止！"),action:null,color:P.danger,priority:0});
+});
+
+return suggestions.sort(function(a,b){return a.priority-b.priority;}).slice(0,3);
+}
+
+/* ====== 音效 ====== */
+var audioCtx = null;
+function initAudio() {
+try {
+if (!audioCtx) { var A = window.AudioContext || window.webkitAudioContext; if (A) audioCtx = new A(); }
+if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+} catch(e) {}
+}
+function playSound(type) {
+if (!audioCtx) return;
+try {
+var now = audioCtx.currentTime;
+function t(freq,start,dur,vol) {
+vol = vol || 0.4;
+var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+o.connect(g); g.connect(audioCtx.destination);
+o.type = 'sine'; o.frequency.value = freq;
+g.gain.setValueAtTime(0,start); g.gain.linearRampToValueAtTime(vol,start+0.04); g.gain.linearRampToValueAtTime(0,start+dur);
+o.start(start); o.stop(start+dur);
+}
+if (type==='alarm') { t(880,now,0.2); t(880,now+0.3,0.2); t(1046,now+0.6,0.4); }
+else if (type==='complete') { t(523,now,0.15,0.3); t(659,now+0.12,0.15,0.3); t(784,now+0.24,0.3,0.3); }
+else if (type==='tick') { t(660,now,0.08,0.15); }
+else if (type==='milestone') { t(523,now,0.12,0.3); t(659,now+0.1,0.12,0.3); t(784,now+0.2,0.12,0.3); t(1046,now+0.35,0.4,0.35); }
+else if (type==='sakura') { t(523,now,0.3,0.15); t(392,now+0.2,0.4,0.12); }
+else if (type==='checkin') { t(440,now,0.1,0.2); t(554,now+0.08,0.1,0.2); t(659,now+0.16,0.2,0.25); }
+} catch(e) {}
+}
+
+function safeNotify(title) { try { if ("Notification" in window && Notification.permission==="granted") new Notification("⏰ "+title); } catch(e) {} }
+function requestNotif() { try { if ("Notification" in window && Notification.permission==="default") Notification.requestPermission(); } catch(e) {} }
+
+/* ====== 工具 ====== */
+function todayStr() { var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fmtTime(sec) { var m=Math.floor(sec/60),s=sec%60; if(m>0&&s>0)return m+"分"+s+"秒"; if(m>0)return m+"分鐘"; return s+"秒"; }
+function fmtClock(sec) { return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+function fmtInterval(h) { var n=Number(h); return n<1?"每"+n*60+"分":"每"+n+"h"; }
+function genId() { return Date.now()+"_"+Math.random().toString(36).substr(2,6); }
+
+function daysLeftFn(ds){if(!ds)return null;var p=ds.split("-"),target=new Date(+p[0],+p[1]-1,+p[2]),today=new Date();today.setHours(0,0,0,0);target.setHours(0,0,0,0);return Math.ceil((target-today)/86400000);}
+
+function calcStreak(hist) {
+var dates = Object.keys(hist).filter(function(d){return hist[d]>0}).sort().reverse();
+if (!dates.length) return 0;
+var streak=0, today=new Date(); today.setHours(0,0,0,0);
+for (var i=0; i<dates.length; i++) {
+var p=dates[i].split("-"), check=new Date(+p[0],+p[1]-1,+p[2]); check.setHours(0,0,0,0);
+var diff=Math.round((today-check)/86400000);
+if (diff===i||diff===i+1) streak++; else break;
+}
+return streak;
+}
+
+function getLast7(hist) {
+var result=[], today=new Date(); today.setHours(0,0,0,0);
+for (var i=6;i>=0;i--) {
+var d=new Date(today); d.setDate(d.getDate()-i);
+var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+result.push({date:key,wd:["日","一","二","三","四","五","六"][d.getDay()],count:hist[key]||0});
+}
+return result;
+}
+
+function getLast14(hist) {
+var result=[], today=new Date(); today.setHours(0,0,0,0);
+for (var i=13;i>=0;i--) {
+var d=new Date(today); d.setDate(d.getDate()-i);
+var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+result.push({date:key,wd:["日","一","二","三","四","五","六"][d.getDay()],count:hist[key]||0});
+}
+return result;
+}
+
+function getWeekStats(hist) {
+var today=new Date(); today.setHours(0,0,0,0);
+var thisWeek=0, lastWeek=0;
+for (var i=0;i<7;i++){
+var d=new Date(today); d.setDate(d.getDate()-i);
+var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+thisWeek+=(hist[key]||0);
+}
+for (var j=7;j<14;j++){
+var d2=new Date(today); d2.setDate(d2.getDate()-j);
+var key2=d2.getFullYear()+"-"+String(d2.getMonth()+1).padStart(2,"0")+"-"+String(d2.getDate()).padStart(2,"0");
+lastWeek+=(hist[key2]||0);
+}
+return {thisWeek:thisWeek,lastWeek:lastWeek,diff:thisWeek-lastWeek};
+}
+
+function getRoutinesToday(routines) {
+var now=new Date(), wd=JS_WD[now.getDay()], date=now.getDate(), month=MONTHS[now.getMonth()];
+return routines.filter(function(r){
+if(r.period==="daily")return true; if(r.period==="weekly")return(r.weekdays||[]).indexOf(wd)>=0;
+if(r.period==="monthly")return(r.monthdays||[]).indexOf(date)>=0; if(r.period==="yearly")return r.month===month; return false;
+});
+}
+
+/* ====== 資料 ====== */
+var DATA_KEY = "adhd_v16";
+var defaultData = {
+anchor:"", deadlines:[], leaveTime:"", prepMinutes:40,
+pendingItems:[], alarms:[], alarmPresets:INIT_PRESETS,
+routines:INIT_ROUTINES, focusTemplates:INIT_FOCUS,
+todayEnergy:2, completedToday:[], completedHistory:{},
+lastAutoGenDate:null, totalCompleted:0, milestoneSeen:[],
+selfCareReminders:[], bodyDoubleMinutes:25,
+moodLog:[], forgiveCount:0, focusCompleted:0,
+checkedInToday:false, lastCheckinDate:null, checkinStreak:0,
+strategicDrops:0, strategicDropHistory:{},
+eveningReviewDone:false, lastReviewDate:null,
+bestDay:0, bestDayDate:null,
+toneMode:"sweet",
+trees:[],
+lifeBirthday:null, lifeTargetAge:80,
+lastCompletedDate:null,
+sensoryLoad:3, brainDumpLog:[],
+highlights:[],
+impulseList:[],
+purchased:{}, theme:"default", coffeeTotal:0
+};
+
+function loadData() {
+try {
+var raw = localStorage.getItem(DATA_KEY);
+if (!raw) { var keys=["adhd_v15","adhd_v14","adhd_v13","adhd_v12","adhd_v11"]; for(var i=0;i<keys.length;i++){raw=localStorage.getItem(keys[i]);if(raw)break;} }
+if (!raw) return JSON.parse(JSON.stringify(defaultData));
+var p = JSON.parse(raw);
+var d = {};
+for (var k in defaultData) { d[k] = (p[k] !== undefined) ? p[k] : defaultData[k]; }
+if (!d.routines) d.routines = INIT_ROUTINES;
+if (!d.focusTemplates) d.focusTemplates = INIT_FOCUS;
+if (!d.alarmPresets) d.alarmPresets = INIT_PRESETS;
+return d;
+} catch(e) { return JSON.parse(JSON.stringify(defaultData)); }
+}
+function saveData(d) { try { localStorage.setItem(DATA_KEY,JSON.stringify(d)); } catch(e) {} }
+
+/* ====== 樣式 ====== */
+var S = {
+app:{minHeight:"100vh",background:P.bg,fontFamily:"'Noto Sans TC',sans-serif",color:P.text,paddingBottom:80},
+sec:{margin:"16px 14px 0",background:P.card,borderRadius:16,border:"1px solid "+P.border,overflow:"hidden",animation:"fadeIn .3s ease-out"},
+sH:{padding:"14px 18px 10px",borderBottom:"1px solid "+P.border,display:"flex",alignItems:"center",justifyContent:"space-between"},
+sT:{fontSize:13,fontWeight:700,color:P.sub,letterSpacing:1},
+sB:{padding:"14px 18px"},
+inp:{width:"100%",border:"1px solid "+P.border,borderRadius:10,padding:"10px 14px",fontSize:15,background:P.bg,color:P.text,outline:"none",boxSizing:"border-box",fontFamily:"inherit"},
+btn:{border:"none",borderRadius:10,padding:"9px 18px",fontSize:14,cursor:"pointer",fontFamily:"inherit",transition:"all .15s ease"},
+row:{display:"flex",gap:8,alignItems:"center"}
+};
+
+/* ====== 小元件 ====== */
+function DayBadge(props) {
+var n = props.n;
+var bg = n<0?"#fbe9e2":n<=1?"#fbe9e2":n<=3?"#fef3e2":P.tag;
+var co = n<0?P.danger:n<=1?P.danger:n<=3?P.orange:P.sub;
+var txt = n<0?"已過期 "+Math.abs(n)+" 天":n===0?"今天截止！":n+" 天";
+return <span style={{background:bg,color:co,borderRadius:20,padding:"3px 10px",fontSize:12,fontWeight:700,whiteSpace:"nowrap"}}>{txt}</span>;
+}
+
+function PriBadge(props) {
+var val=props.value, onChange=props.onChange;
+var ref = useRef();
+var pv = PRIORITY[val] || PRIORITY.medium;
+var open = useState(false), isOpen=open[0], setOpen=open[1];
+useEffect(function(){ function h(e){if(ref.current&&!ref.current.contains(e.target))setOpen(false);} document.addEventListener("mousedown",h); return function(){document.removeEventListener("mousedown",h);}; },[]);
+return (
+<div ref={ref} style={{position:"relative",display:"inline-block",flexShrink:0}}>
+<button onClick={function(){setOpen(!isOpen)}} style={{...S.btn,background:pv.bg,color:pv.color,padding:"5px 10px",fontSize:12,fontWeight:700,border:"1.5px solid "+pv.color,display:"flex",alignItems:"center",gap:4,whiteSpace:"nowrap"}}>{pv.emoji} {pv.label} ▾</button>
+{isOpen && <div style={{position:"absolute",top:"110%",left:0,zIndex:100,background:P.card,border:"1px solid "+P.border,borderRadius:10,boxShadow:"0 4px 20px rgba(0,0,0,.12)",overflow:"hidden",minWidth:90}}>
+{Object.keys(PRIORITY).map(function(k){ var v=PRIORITY[k]; return <button key={k} onClick={function(){onChange(k);setOpen(false);}} style={{...S.btn,display:"block",width:"100%",textAlign:"left",padding:"10px 14px",fontSize:13,background:k===val?v.bg:P.card,color:k===val?v.color:P.text,borderRadius:0,fontWeight:k===val?700:400}}>{v.emoji} {v.label}</button>; })}
+</div>}
+</div>
+);
+}
+
+/* ====== 滾輪選擇器 ====== */
+function ScrollWheelPicker(props) {
+var items=props.items, value=props.value, onChange=props.onChange, label=props.label, width=props.width||60;
+var containerRef=useRef(null);
+var itemH=40;
+var scrollTimer=useRef(null);
+
+var selectedIdx=items.indexOf(value);
+if(selectedIdx<0){
+// find closest
+var closest=0;
+for(var ci=1;ci<items.length;ci++){if(Math.abs(items[ci]-value)<Math.abs(items[closest]-value))closest=ci;}
+selectedIdx=closest;
+}
+
+// Sync scroll when value changes (e.g. from quick buttons)
+useEffect(function(){
+if(containerRef.current){containerRef.current.scrollTop=selectedIdx*itemH;}
+},[value]);
+
+function handleScroll(){
+if(!containerRef.current)return;
+var idx=Math.round(containerRef.current.scrollTop/itemH);
+idx=Math.max(0,Math.min(items.length-1,idx));
+if(items[idx]!==value)onChange(items[idx]);
+// Auto-snap after scroll stops
+clearTimeout(scrollTimer.current);
+scrollTimer.current=setTimeout(function(){
+if(containerRef.current){
+var snapIdx=Math.round(containerRef.current.scrollTop/itemH);
+snapIdx=Math.max(0,Math.min(items.length-1,snapIdx));
+containerRef.current.scrollTo({top:snapIdx*itemH,behavior:"smooth"});
+}
+},120);
+}
+
+return <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
+{label&&<div style={{fontSize:11,color:P.sub,fontWeight:600}}>{label}</div>}
+<div style={{position:"relative",height:itemH*3,width:width,overflow:"hidden",borderRadius:12,background:P.bg,border:"1px solid "+P.border}}>
+<div style={{position:"absolute",top:itemH,left:0,right:0,height:itemH,background:P.accent+"18",borderTop:"1.5px solid "+P.accent+"40",borderBottom:"1.5px solid "+P.accent+"40",zIndex:1,pointerEvents:"none"}}></div>
+<div ref={containerRef} onScroll={handleScroll}
+style={{height:"100%",overflowY:"scroll",WebkitOverflowScrolling:"touch"}}>
+<div style={{height:itemH}}></div>
+{items.map(function(item,i){
+var isSel=item===value;
+return <div key={i} style={{height:itemH,display:"flex",alignItems:"center",justifyContent:"center",fontSize:isSel?20:16,fontWeight:isSel?800:400,color:isSel?P.accent:P.sub+"90",fontFamily:"monospace",transition:"all .15s ease"}}>{item}</div>;
+})}
+<div style={{height:itemH}}></div>
+</div>
+</div>
+</div>;
+}
+
+function EnergyPicker(props) {
+return <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+<span style={{fontSize:12,color:P.sub,fontWeight:500}}>今日電量：</span>
+{ENERGY.map(function(lv){return <button key={lv.value} onClick={function(){props.onChange(lv.value)}} style={{...S.btn,padding:"6px 14px",fontSize:14,background:props.value===lv.value?lv.color:P.tag,color:props.value===lv.value?"#fff":P.sub,border:"2px solid "+(props.value===lv.value?lv.color:"transparent"),borderRadius:20,fontWeight:600}}>{lv.emoji} {lv.label}</button>;})}
+  </div>;
+}
+
+/* ====== 每日簽到元件 ====== */
+function DailyCheckin(props) {
+var data=props.data, onCheckin=props.onCheckin;
+var today=todayStr();
+var isChecked = data.lastCheckinDate===today;
+var cStreak = data.checkinStreak||0;
+
+if(isChecked) return <div style={{margin:"16px 14px 0",background:"linear-gradient(135deg,"+P.reward+"18,"+P.green+"12)",borderRadius:16,border:"1.5px solid "+P.reward+"40",padding:"18px 20px",animation:"fadeIn .3s ease-out"}}>
+<div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+<div style={{display:"flex",alignItems:"center",gap:10}}>
+<div style={{fontSize:28,animation:"gentleBounce 2s ease-in-out infinite"}}>☀️</div>
+<div><div style={{fontSize:15,fontWeight:700,color:P.accent}}>今日已簽到</div>
+<div style={{fontSize:12,color:P.sub,marginTop:2}}>連續簽到 {cStreak} 天</div></div>
+</div>
+<div style={{display:"flex",gap:3}}>{Array.from({length:Math.min(cStreak,7)}).map(function(_,i){return <div key={i} style={{width:8,height:8,borderRadius:4,background:P.reward,opacity:.5+i*.07}}></div>;})}</div>
+</div>
+</div>;
+
+return <div style={{margin:"16px 14px 0",background:"linear-gradient(135deg,"+P.warmGlow+","+P.card+")",borderRadius:16,border:"1.5px dashed "+P.reward+"60",padding:"20px",textAlign:"center",animation:"fadeIn .4s ease-out"}}>
+<div style={{fontSize:32,marginBottom:8,animation:"float 3s ease-in-out infinite"}}>👋</div>
+<div style={{fontSize:16,fontWeight:700,color:P.accent,marginBottom:4}}>新的一天</div>
+<div style={{fontSize:13,color:P.sub,marginBottom:16}}>點一下就好，不需要做任何事</div>
+<button onClick={onCheckin} style={{...S.btn,background:"linear-gradient(135deg,"+P.reward+","+P.orange+")",color:"#fff",padding:"14px 48px",fontSize:16,fontWeight:700,borderRadius:30,boxShadow:"0 4px 16px "+P.reward+"40",animation:"glowPulse 2s ease-in-out infinite"}}>☀️ 簽到</button>
+{cStreak>0&&<div style={{fontSize:12,color:P.sub,marginTop:10}}>🔥 已連續 {cStreak} 天</div>}
+</div>;
+}
+
+/* ====== 智慧建議卡片元件 ====== */
+function SmartSuggestionCards(props) {
+var suggestions = props.suggestions;
+var onAction = props.onAction;
+if(!suggestions||!suggestions.length) return null;
+
+return <div style={{margin:"12px 14px 0",display:"flex",gap:10,overflowX:"auto",paddingBottom:4}}>
+{suggestions.map(function(s,i){
+return <button key={i} onClick={function(){if(onAction)onAction(s);}} style={{
+flex:"0 0 auto",minWidth:140,maxWidth:200,padding:"14px 16px",
+background:s.type==="urgent"?"linear-gradient(135deg,"+s.color+"20,"+s.color+"08)":P.card,
+border:"1.5px solid "+s.color+"40",borderRadius:14,cursor:"pointer",
+textAlign:"left",fontFamily:"inherit",animation:"slideInRight .3s ease-out",animationDelay:i*0.1+"s",
+animationFillMode:"both",display:"flex",flexDirection:"column",gap:6
+}}>
+<span style={{fontSize:22}}>{s.emoji}</span>
+<span style={{fontSize:13,fontWeight:600,color:s.color,lineHeight:1.3}}>{s.text}</span>
+</button>;
+})}
+</div>;
+}
+
+/* ====== 晚間回顧全螢幕 ====== */
+function EveningReview(props) {
+var data=props.data;
+var st = useState(0), step=st[0], setStep=st[1];
+var st2 = useState(""), tomorrow=st2[0], setTomorrow=st2[1];
+var st3 = useState(""), dumpText=st3[0], setDumpText=st3[1];
+var st4 = useState([]), dumpItems=st4[0], setDumpItems=st4[1];
+var completedCount = (data.completedToday||[]).length;
+var forgiven = data.strategicDropHistory ? (data.strategicDropHistory[todayStr()]||0) : 0;
+var energy = data.todayEnergy;
+var energyInfo = ENERGY.find(function(e){return e.value===energy;}) || ENERGY[1];
+
+// step 0: today summary
+// step 1: brain dump
+// step 2: set tomorrow anchor
+// step 3: done
+
+if(step===3) return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(180deg,#1a1510,#2e2418)"}}>
+<div style={{fontSize:48,marginBottom:20,animation:"float 3s ease-in-out infinite"}}>🌙</div>
+<div style={{fontSize:24,fontWeight:900,color:"#e0d6c8",fontFamily:"'Noto Serif TC',serif",marginBottom:8}}>晚安</div>
+<div style={{fontSize:14,color:"#9a8b7a",marginBottom:40,textAlign:"center",lineHeight:1.6}}>大腦已排空，明天又是新的一天<br/>你已經做得夠好了</div>
+<button onClick={props.onClose} style={{...S.btn,background:"#5a4a3a",color:"#e0d6c8",padding:"14px 40px",fontSize:16,fontWeight:700,borderRadius:30}}>去休息 🌿</button>
+</div>;
+
+if(step===2) return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(180deg,#1a1510 0%,#2e2418 100%)"}}>
+<div style={{fontSize:36,marginBottom:20}}>🌅</div>
+<div style={{fontSize:20,fontWeight:700,color:"#e0d6c8",marginBottom:8,fontFamily:"'Noto Serif TC',serif"}}>明天最重要的一件事？</div>
+<div style={{fontSize:13,color:"#9a8b7a",marginBottom:24}}>不想設也沒關係</div>
+<input value={tomorrow} onChange={function(e){setTomorrow(e.target.value);}} style={{...S.inp,background:"#3a3028",color:"#e0d6c8",border:"1px solid #5a4a3a",maxWidth:300,textAlign:"center",fontSize:16,marginBottom:24}} placeholder="（選填）" />
+<div style={{display:"flex",gap:12}}>
+<button onClick={function(){if(tomorrow.trim())props.onSetTomorrow(tomorrow);setStep(3);}} style={{...S.btn,background:P.reward,color:"#fff",padding:"14px 32px",fontSize:15,fontWeight:700,borderRadius:30}}>{tomorrow.trim()?"設定好了":"跳過"}</button>
+</div>
+</div>;
+
+if(step===1) return <div style={{...S.app,display:"flex",flexDirection:"column",padding:24,background:"linear-gradient(180deg,#1a1510 0%,#2e2418 100%)"}}>
+<div style={{textAlign:"center",paddingTop:30,marginBottom:24}}>
+<div style={{fontSize:36,marginBottom:12}}>🧠</div>
+<div style={{fontSize:20,fontWeight:900,color:"#e0d6c8",fontFamily:"'Noto Serif TC',serif",marginBottom:4}}>大腦排空</div>
+<div style={{fontSize:13,color:"#9a8b7a",lineHeight:1.5}}>把腦中的雜念全部倒出來<br/>寫下來就不用再記著了</div>
+</div>
+<div style={{flex:1,maxHeight:"40vh",overflowY:"auto",marginBottom:16}}>
+  {dumpItems.map(function(item,i){return <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 0",borderTop:i>0?"1px solid #3a3028":"none"}}>
+    <span style={{color:"#7d6e5e"}}>💭</span>
+    <span style={{flex:1,fontSize:14,color:"#c8bfb5"}}>{item}</span>
+  </div>;})}
+</div>
+<div style={{display:"flex",gap:8,marginBottom:16}}>
+  <input value={dumpText} onChange={function(e){setDumpText(e.target.value);}}
+    onKeyDown={function(e){if(e.key==="Enter"&&dumpText.trim()){setDumpItems(dumpItems.concat([dumpText.trim()]));setDumpText("");}}}
+    style={{...S.inp,flex:1,background:"#3a3028",color:"#e0d6c8",border:"1px solid #5a4a3a",fontSize:15}} placeholder="腦中還有什麼？" />
+  <button onClick={function(){if(dumpText.trim()){setDumpItems(dumpItems.concat([dumpText.trim()]));setDumpText("");}}} style={{...S.btn,background:"#5a4a3a",color:"#e0d6c8",padding:"10px 16px",fontSize:14}}>倒出</button>
+</div>
+<div style={{display:"flex",gap:12}}>
+  <button onClick={function(){
+    // Save dump items to pending
+    if(dumpItems.length>0&&props.onDump)props.onDump(dumpItems);
+    setStep(2);
+  }} style={{...S.btn,flex:1,background:P.reward,color:"#fff",padding:"14px",fontSize:15,fontWeight:700,borderRadius:14}}>
+    {dumpItems.length>0?"✓ 存入冒險選單，繼續":"腦袋空了，繼續"}
+  </button>
+</div>
+{dumpItems.length>0&&<div style={{textAlign:"center",marginTop:8,fontSize:12,color:"#7d6e5e"}}>這 {dumpItems.length} 個想法會存到冒險選單，明天再處理</div>}
+</div>;
+
+// step 0
+return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(180deg,#1a1510 0%,#2e2418 100%)"}}>
+<button onClick={props.onClose} style={{position:"absolute",top:50,right:16,background:"transparent",border:"none",color:"#7d6e5e",fontSize:14,cursor:"pointer"}}>稍後再說</button>
+<div style={{fontSize:36,marginBottom:16}}>🌙</div>
+<div style={{fontSize:22,fontWeight:900,color:"#e0d6c8",marginBottom:24,fontFamily:"'Noto Serif TC',serif"}}>今日回顧</div>
+
+<div style={{display:"flex",gap:16,marginBottom:24}}>
+<div style={{textAlign:"center",padding:"16px 20px",background:"#3a3028",borderRadius:16,minWidth:80}}>
+<div style={{fontSize:32,fontWeight:900,color:P.green,fontFamily:"monospace"}}>{completedCount}</div>
+<div style={{fontSize:11,color:"#9a8b7a",marginTop:4}}>完成</div>
+</div>
+{forgiven>0&&<div style={{textAlign:"center",padding:"16px 20px",background:"#3a3028",borderRadius:16,minWidth:80}}>
+<div style={{fontSize:32,fontWeight:900,color:P.sakura,fontFamily:"monospace"}}>{forgiven}</div>
+<div style={{fontSize:11,color:"#9a8b7a",marginTop:4}}>聰明放下</div>
+</div>}
+<div style={{textAlign:"center",padding:"16px 20px",background:"#3a3028",borderRadius:16,minWidth:80}}>
+<div style={{fontSize:28}}>{energyInfo.emoji}</div>
+<div style={{fontSize:11,color:"#9a8b7a",marginTop:4}}>今日電量</div>
+</div>
+</div>
+
+{completedCount>0&&<div style={{background:"#3a3028",borderRadius:14,padding:"14px 18px",marginBottom:20,maxWidth:300,width:"100%"}}>
+<div style={{fontSize:12,color:"#9a8b7a",marginBottom:8}}>今天做了</div>
+{data.completedToday.slice(0,5).map(function(c,i){return <div key={i} style={{fontSize:13,color:"#c8bfb5",padding:"4px 0",display:"flex",gap:6}}><span style={{color:P.green}}>✓</span>{c.text}</div>;})}
+{completedCount>5&&<div style={{fontSize:12,color:"#7d6e5e",marginTop:4}}>…還有 {completedCount-5} 件</div>}
+</div>}
+
+<div style={{fontSize:14,color:P.reward,textAlign:"center",lineHeight:1.6,marginBottom:30,padding:"0 20px",fontStyle:"italic"}}>
+{completedCount===0?"今天是充電日，這不是失敗，是週期 🌸":completedCount<=2?"完成了 "+completedCount+" 件，你的大腦今天選擇了行動":completedCount<=5?""+completedCount+" 件！你的作業系統今天運轉得很好":""+completedCount+" 件！深度專注 + 爆發力的完美組合"}
+</div>
+
+<button onClick={function(){setStep(1);}} style={{...S.btn,background:P.reward,color:"#fff",padding:"14px 40px",fontSize:16,fontWeight:700,borderRadius:30}}>下一步 →</button>
+</div>;
+}
+
+/* ====== 里程碑慶祝 ====== */
+function MilestonePop(props) {
+var m = props.milestone;
+if (!m) return null;
+return <div style={{position:"fixed",inset:0,zIndex:10000,background:"rgba(46,36,24,.85)",display:"flex",alignItems:"center",justifyContent:"center",backdropFilter:"blur(6px)"}} onClick={props.onClose}>
+<div style={{background:P.card,borderRadius:24,padding:"40px 32px",maxWidth:320,textAlign:"center",animation:"popIn .5s ease-out",boxShadow:"0 20px 60px rgba(0,0,0,.3)"}} onClick={function(e){e.stopPropagation();}}>
+<div style={{fontSize:72,animation:"starPop .6s ease-out",marginBottom:16}}>{m.emoji}</div>
+<div style={{fontSize:22,fontWeight:900,color:P.reward,fontFamily:"'Noto Serif TC',serif",marginBottom:8}}>{m.title}</div>
+<div style={{fontSize:15,color:P.sub,lineHeight:1.6,marginBottom:24}}>{m.msg}</div>
+<button onClick={props.onClose} style={{...S.btn,background:P.reward,color:"#fff",padding:"14px 40px",fontSize:16,fontWeight:700,borderRadius:30}}>太棒了！</button>
+</div>
+  </div>;
+}
+
+function ForgiveOverlay(props) {
+var _fo = useState(false), fading=_fo[0], setFading=_fo[1];
+var t=props.tone||"sweet";
+var bgColors={sweet:"rgba(252,228,236,.45)",toxic:"rgba(180,160,220,.35)",drill:"rgba(220,180,160,.35)"};
+var emojis={sweet:"🌸",toxic:"💀",drill:"🎯"};
+var titleColors={sweet:"#d4849a",toxic:"#6a5a8a",drill:"#b8503a"};
+useEffect(function(){
+if(!props.show)return;
+setFading(false);
+var t1=setTimeout(function(){setFading(true);},1200);
+var t2=setTimeout(props.onDone,1800);
+return function(){clearTimeout(t1);clearTimeout(t2);};
+},[props.show]);
+if (!props.show) return null;
+return <div onClick={props.onDone} style={{position:"fixed",inset:0,zIndex:9998,display:"flex",alignItems:"center",justifyContent:"center",opacity:fading?0:1,transition:"opacity .5s ease-out",cursor:"pointer"}}>
+<div style={{position:"absolute",inset:0,background:bgColors[t],backdropFilter:"blur(2px)"}}></div>
+<div style={{textAlign:"center",zIndex:1,animation:"popIn .4s ease-out"}}>
+<div style={{fontSize:56,marginBottom:12}}>{emojis[t]}</div>
+<div style={{fontSize:24,fontWeight:900,color:titleColors[t],fontFamily:"'Noto Serif TC',serif",textShadow:"0 2px 8px rgba(0,0,0,.1)"}}>{TONE_TEXT.forgiveTitle[t]}</div>
+<div style={{fontSize:15,color:P.sub,marginTop:8}}>{TONE_TEXT.forgiveSub[t]}</div>
+</div>
+</div>;
+}
+
+/* ====== 呼吸練習全螢幕 ====== */
+function BreathScreen(props) {
+var bp = props.pattern;
+var st1 = useState("ready"), phase=st1[0], setPhase=st1[1];
+var st2 = useState(3), secs=st2[0], setSecs=st2[1];
+var st3 = useState(0), cycle=st3[0], setCycle=st3[1];
+
+useEffect(function(){
+if (phase==="ready") { if(secs<=0){setPhase("in");setSecs(bp.inS);return;} var t=setTimeout(function(){setSecs(secs-1);},1000); return function(){clearTimeout(t);}; }
+if (phase==="done") return;
+if (secs<=0) {
+if (phase==="in") { if(bp.holdS>0){setPhase("hold");setSecs(bp.holdS);}else{setPhase("out");setSecs(bp.outS);} }
+else if (phase==="hold") { setPhase("out"); setSecs(bp.outS); }
+else if (phase==="out") {
+if (bp.hold2S>0) { setPhase("hold2"); setSecs(bp.hold2S); }
+else { var nx=cycle+1; if(nx>=bp.cycles){setPhase("done");playSound("complete");if(props.onComplete)props.onComplete();}else{setCycle(nx);setPhase("in");setSecs(bp.inS);} }
+}
+else if (phase==="hold2") { var nx2=cycle+1; if(nx2>=bp.cycles){setPhase("done");playSound("complete");if(props.onComplete)props.onComplete();}else{setCycle(nx2);setPhase("in");setSecs(bp.inS);} }
+return;
+}
+var t2=setTimeout(function(){setSecs(secs-1);},1000); return function(){clearTimeout(t2);};
+},[phase,secs]);
+
+var labels={ready:"準備好了嗎？",in:"吸氣",hold:"屏住",out:"吐氣",hold2:"屏住",done:"做得好！"};
+var colors={ready:P.sub,in:P.green,hold:P.orange,out:P.accent,hold2:P.orange,done:P.green};
+var anim=phase==="in"?"breatheIn":phase==="out"?"breatheOut":"breatheHold";
+var dur=phase==="in"?bp.inS:phase==="hold"?bp.holdS:phase==="out"?bp.outS:phase==="hold2"?bp.hold2S:1;
+var col=colors[phase];
+
+return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:"linear-gradient(180deg,#e8f2ec,"+P.bg+")",padding:24}}>
+<button onClick={props.onClose} style={{position:"absolute",top:50,left:16,background:"transparent",border:"none",color:P.sub,fontSize:15,cursor:"pointer"}}>✕ 離開</button>
+<div style={{fontSize:14,color:P.sub,marginBottom:8}}>{bp.name}</div>
+<div style={{fontSize:13,color:P.sub,marginBottom:40}}>第 {cycle+1} / {bp.cycles} 輪</div>
+<div style={{width:180,height:180,borderRadius:"50%",background:"radial-gradient(circle,"+col+"30,"+col+"10 70%,transparent)",display:"flex",alignItems:"center",justifyContent:"center",animation:phase!=="ready"&&phase!=="done"?anim+" "+dur+"s ease-in-out":"none"}}>
+<div style={{width:120,height:120,borderRadius:"50%",background:col+"20",border:"3px solid "+col,display:"flex",alignItems:"center",justifyContent:"center"}}>
+{phase!=="done"?<div style={{fontSize:36,fontWeight:900,color:col,fontFamily:"monospace"}}>{secs}</div>:<div style={{fontSize:40}}>🧘</div>}
+</div>
+</div>
+<div style={{fontSize:26,fontWeight:900,color:col,marginTop:36,fontFamily:"'Noto Serif TC',serif"}}>{labels[phase]}</div>
+{phase==="done"&&<div style={{marginTop:40,textAlign:"center"}}>
+<div style={{fontSize:15,color:P.sub,marginBottom:20}}>你剛剛給了大腦一個小假期</div>
+<button onClick={props.onClose} style={{...S.btn,background:P.green,color:"#fff",padding:"14px 40px",fontSize:16,fontWeight:700,borderRadius:30}}>回到現實</button>
+</div>}
+  </div>;
+}
+
+/* ====== 虛擬共事計時器 ====== */
+function BodyDoubleScreen(props) {
+var st1=useState(props.minutes*60), secs=st1[0], setSecs=st1[1];
+var st2=useState(true), running=st2[0], setRunning=st2[1];
+var st3=useState(false), done=st3[0], setDone=st3[1];
+var total=props.minutes*60;
+
+useEffect(function(){
+if(!running||done)return; if(secs<=0){setDone(true);playSound("milestone");return;}
+var t=setTimeout(function(){setSecs(secs-1);},1000); return function(){clearTimeout(t);};
+},[secs,running,done]);
+
+var msgs=["你不是一個人在做。","專注在你的事就好。","一步一步來。","你正在做很棒的事。"];
+if(done) return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(160deg,"+P.warmGlow+","+P.card+")"}}>
+<div style={{fontSize:72,marginBottom:20,animation:"float 2s ease-in-out infinite"}}>🎊</div>
+<div style={{fontSize:28,fontWeight:900,color:P.accent,marginBottom:12,fontFamily:"'Noto Serif TC',serif"}}>共事時間結束！</div>
+<div style={{fontSize:16,color:P.sub,marginBottom:40}}>你專注了 {props.minutes} 分鐘，休息一下吧。</div>
+<button onClick={props.onClose} style={{...S.btn,background:P.accent,color:"#fff",padding:"16px 48px",fontSize:18,fontWeight:700,borderRadius:30}}>完成</button>
+  </div>;
+
+return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(180deg,"+P.card+","+P.bg+")"}}>
+<button onClick={function(){if(confirm("確定離開？"))props.onClose();}} style={{position:"absolute",top:50,left:16,background:"transparent",border:"none",color:P.sub,fontSize:15,cursor:"pointer"}}>✕ 離開</button>
+<div style={{fontSize:14,color:P.sub,marginBottom:4,letterSpacing:2}}>🧑‍💻 虛擬共事中</div>
+<div style={{fontSize:13,color:P.sub,marginBottom:40,opacity:.7}}>{msgs[Math.floor((total-secs)/60)%msgs.length]}</div>
+<div style={{fontSize:72,fontWeight:900,color:P.accent,fontFamily:"monospace",letterSpacing:4}}>{fmtClock(secs)}</div>
+<div style={{width:"80%",height:8,background:P.tag,borderRadius:4,overflow:"hidden",marginTop:30}}>
+<div style={{width:((total-secs)/total*100)+"%",height:"100%",background:"linear-gradient(90deg,"+P.accent+","+P.green+")",transition:"width 1s linear",borderRadius:4}}></div>
+</div>
+<div style={{marginTop:40,display:"flex",gap:16}}>
+<button onClick={function(){setRunning(!running);}} style={{...S.btn,background:P.tag,color:P.accent,width:60,height:60,borderRadius:30,fontSize:22,display:"flex",alignItems:"center",justifyContent:"center"}}>{running?"⏸":"▶️"}</button>
+<button onClick={function(){setSecs(0);}} style={{...S.btn,background:P.accent,color:"#fff",height:60,borderRadius:30,padding:"0 32px",fontSize:16,fontWeight:700}}>結束共事</button>
+</div>
+  </div>;
+}
+
+/* ====== 強制自我照顧全螢幕 ====== */
+function SelfCareScreen(props) {
+var preset=props.preset;
+var st1=useState("intro"), phase=st1[0], setPhase=st1[1];
+var st2=useState(preset.mins*60), cd=st2[0], setCd=st2[1];
+var st3=useState(new Set()), checks=st3[0], setChecks=st3[1];
+var msgI = useRef(Math.floor(Math.random()*preset.msgs.length));
+var st4=useState(false), snoozed=st4[0], setSnoozed=st4[1];
+
+useEffect(function(){
+if(phase==="intro"){initAudio();playSound("alarm");var t=setInterval(function(){playSound("alarm");},8000);return function(){clearInterval(t);};}
+},[phase]);
+
+useEffect(function(){
+if(phase!=="countdown")return; if(cd<=0){setPhase("done");playSound("complete");return;}
+var t=setTimeout(function(){setCd(cd-1);},1000); return function(){clearTimeout(t);};
+},[phase,cd]);
+
+if(phase==="done") return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:preset.bg}}>
+<div style={{fontSize:72,marginBottom:20,animation:"float 2s ease-in-out infinite"}}>{preset.emoji}</div>
+<div style={{fontSize:28,fontWeight:900,color:preset.color,marginBottom:12,fontFamily:"'Noto Serif TC',serif"}}>做得好！</div>
+<div style={{fontSize:16,color:P.sub,marginBottom:40,textAlign:"center",lineHeight:1.6}}>你成功照顧了自己<br/>這就是最棒的自律</div>
+<button onClick={props.onComplete} style={{...S.btn,background:preset.color,color:"#fff",padding:"16px 48px",fontSize:18,fontWeight:700,borderRadius:30}}>回到主畫面</button>
+  </div>;
+
+if(phase==="countdown") return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:preset.bg}}>
+<div style={{fontSize:64,marginBottom:20,animation:"float 2s ease-in-out infinite"}}>{preset.emoji}</div>
+<div style={{fontSize:20,fontWeight:900,color:preset.color,marginBottom:8,fontFamily:"'Noto Serif TC',serif"}}>{preset.title}</div>
+<div style={{fontSize:14,color:P.sub,marginBottom:30}}>計時中…安心去做吧</div>
+<div style={{fontSize:68,fontWeight:900,color:preset.color,fontFamily:"monospace",letterSpacing:4}}>{fmtClock(cd)}</div>
+<div style={{width:"75%",height:8,background:P.tag,borderRadius:4,overflow:"hidden",marginTop:24}}>
+<div style={{width:(cd/(preset.mins*60)*100)+"%",height:"100%",background:preset.color,transition:"width 1s linear",borderRadius:4}}></div>
+</div>
+<button onClick={function(){setCd(0);}} style={{...S.btn,background:preset.color,color:"#fff",padding:"14px 40px",fontSize:16,fontWeight:700,borderRadius:30,marginTop:40}}>我完成了！</button>
+  </div>;
+
+if(phase==="checklist") return <div style={{...S.app,display:"flex",flexDirection:"column",padding:24,background:preset.bg}}>
+<div style={{textAlign:"center",paddingTop:40,marginBottom:30}}>
+<div style={{fontSize:48,marginBottom:12}}>{preset.emoji}</div>
+<div style={{fontSize:20,fontWeight:900,color:preset.color,fontFamily:"'Noto Serif TC',serif"}}>{preset.title}</div>
+</div>
+<div style={{background:P.card,borderRadius:16,padding:20,border:"1px solid "+P.border,marginBottom:20}}>
+<div style={{fontSize:13,color:P.sub,fontWeight:700,marginBottom:14}}>準備清單</div>
+{preset.checks.map(function(item,i){
+var dn=checks.has(i);
+return <button key={i} onClick={function(){var n=new Set(checks);if(dn)n.delete(i);else{n.add(i);playSound("tick");}setChecks(n);}}
+style={{display:"flex",alignItems:"center",gap:12,width:"100%",padding:"14px 16px",marginBottom:8,background:dn?preset.color+"15":P.bg,border:"2px solid "+(dn?preset.color:P.border),borderRadius:12,cursor:"pointer",textAlign:"left",fontFamily:"inherit",fontSize:15}}>
+<div style={{width:28,height:28,borderRadius:14,border:"2px solid "+(dn?preset.color:P.border),background:dn?preset.color:"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+{dn&&<span style={{color:"#fff",fontSize:14,fontWeight:700}}>✓</span>}
+</div>
+<span style={{color:dn?preset.color:P.text,fontWeight:dn?600:400,textDecoration:dn?"line-through":"none"}}>{item}</span>
+</button>;
+})}
+</div>
+<button onClick={function(){setPhase("countdown");setCd(preset.mins*60);}} disabled={checks.size===0}
+style={{...S.btn,background:checks.size>0?preset.color:"#c8bfb5",color:"#fff",width:"100%",padding:"16px",fontSize:16,fontWeight:700,borderRadius:14}}>
+{checks.size===preset.checks.length?"全部完成！開始計時":"已完成 "+checks.size+" 項，開始計時"}
+</button>
+  </div>;
+
+return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:preset.bg,animation:"fadeIn .5s ease-out"}}>
+<div style={{fontSize:80,marginBottom:24,animation:"shake 1.5s ease-in-out infinite"}}>{preset.emoji}</div>
+<div style={{fontSize:28,fontWeight:900,color:preset.color,marginBottom:8,fontFamily:"'Noto Serif TC',serif",textAlign:"center",lineHeight:1.4}}>{preset.title}</div>
+<div style={{fontSize:16,color:P.sub,marginBottom:8,textAlign:"center"}}>{preset.sub}</div>
+<div style={{fontSize:15,color:preset.color,marginTop:12,marginBottom:40,textAlign:"center",fontStyle:"italic",padding:"0 20px",lineHeight:1.6,animation:"slowBreathe 4s ease-in-out infinite"}}>
+「{preset.msgs[msgI.current]}」</div>
+<div style={{display:"flex",flexDirection:"column",gap:12,width:"100%",maxWidth:320}}>
+<button onClick={function(){setPhase("checklist");}} style={{...S.btn,background:preset.color,color:"#fff",width:"100%",padding:"18px",fontSize:18,fontWeight:700,borderRadius:16,animation:"urgentPulse 2s ease-in-out infinite"}}>好，我現在就去 →</button>
+{!snoozed&&<button onClick={function(){setSnoozed(true);if(props.onSnooze)props.onSnooze();}} style={{...S.btn,background:"transparent",color:P.sub,width:"100%",padding:"12px",fontSize:14,border:"1px solid "+P.border,borderRadius:14}}>再給我 10 分鐘…</button>}
+{snoozed&&<div style={{textAlign:"center",fontSize:13,color:P.sub,padding:"8px",background:P.tag,borderRadius:10}}>⏰ 好的！10 分鐘後會再提醒你。</div>}
+</div>
+  </div>;
+}
+
+/* ====== 多巴胺預熱 ====== */
+var WARMUP_ITEMS = [
+{emoji:"🎵",text:"聽一首 high 的歌",sec:180},
+{emoji:"☀️",text:"去窗邊曬 3 分鐘太陽",sec:180},
+{emoji:"☕",text:"泡一杯喜歡的飲料",sec:120},
+{emoji:"🐱",text:"看 2 分鐘可愛動物",sec:120},
+{emoji:"💃",text:"站起來伸展 / 跳一跳",sec:60},
+{emoji:"🌬️",text:"深呼吸 10 次",sec:60}
+];
+
+function DopamineWarmup(props) {
+var st1=useState(null), picked=st1[0], setPicked=st1[1];
+var st2=useState(0), countdown=st2[0], setCountdown=st2[1];
+var st3=useState(false), warming=st3[0], setWarming=st3[1];
+
+useEffect(function(){
+if(!warming||countdown<=0)return;
+var t=setTimeout(function(){setCountdown(countdown-1);},1000);
+return function(){clearTimeout(t);};
+},[warming,countdown]);
+
+useEffect(function(){
+if(warming&&countdown<=0&&picked){playSound("complete");props.onDone();}
+},[countdown,warming]);
+
+if(warming&&picked) return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(180deg,#fef3e2,"+P.bg+")"}}>
+<div style={{fontSize:64,marginBottom:16,animation:"float 2s ease-in-out infinite"}}>{picked.emoji}</div>
+<div style={{fontSize:20,fontWeight:700,color:P.orange,fontFamily:"'Noto Serif TC',serif",marginBottom:8}}>{picked.text}</div>
+<div style={{fontSize:48,fontWeight:900,color:P.accent,fontFamily:"monospace",marginBottom:20}}>{fmtClock(countdown)}</div>
+<div style={{fontSize:13,color:P.sub}}>多巴胺正在啟動中… 🧠✨</div>
+<button onClick={function(){props.onDone();}} style={{...S.btn,marginTop:30,background:P.accent,color:"#fff",padding:"12px 32px",fontSize:15,fontWeight:700,borderRadius:30}}>已經充好電了，開始做事 →</button>
+</div>;
+
+return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(180deg,#fef3e2,"+P.bg+")"}}>
+<button onClick={props.onSkip} style={{position:"absolute",top:50,right:16,background:"transparent",border:"none",color:P.sub,fontSize:14,cursor:"pointer"}}>跳過預熱 →</button>
+<div style={{fontSize:36,marginBottom:12}}>⚡</div>
+<div style={{fontSize:22,fontWeight:900,color:P.orange,fontFamily:"'Noto Serif TC',serif",marginBottom:4}}>多巴胺預熱</div>
+<div style={{fontSize:14,color:P.sub,marginBottom:24,textAlign:"center",lineHeight:1.5}}>在開始做事之前<br/>先做一件讓大腦開心的事</div>
+<div style={{display:"flex",flexDirection:"column",gap:10,width:"100%",maxWidth:320}}>
+{WARMUP_ITEMS.map(function(item,i){
+return <button key={i} onClick={function(){setPicked(item);setCountdown(item.sec);setWarming(true);initAudio();playSound("tick");}}
+style={{...S.btn,display:"flex",alignItems:"center",gap:12,padding:"16px",background:P.card,border:"1.5px solid "+P.orange+"30",borderRadius:14,textAlign:"left",fontFamily:"inherit",width:"100%"}}>
+<span style={{fontSize:28}}>{item.emoji}</span>
+<div style={{flex:1}}>
+<div style={{fontSize:15,fontWeight:600,color:P.text}}>{item.text}</div>
+<div style={{fontSize:11,color:P.sub}}>{Math.floor(item.sec/60)} 分鐘</div>
+</div>
+</button>;
+})}
+</div>
+</div>;
+}
+
+/* ====== 五分鐘啟動法全螢幕 ====== */
+function FiveMinScreen(props) {
+var st1=useState(300), secs=st1[0], setSecs=st1[1];
+var st2=useState(true), running=st2[0], setRunning=st2[1];
+var st3=useState(false), ext=st3[0], setExt=st3[1];
+var total = ext ? 600 : 300;
+
+useEffect(function(){
+if(!running)return; if(secs<=0){playSound("complete");return;}
+var t=setTimeout(function(){setSecs(secs-1);},1000); return function(){clearTimeout(t);};
+},[secs,running]);
+
+if(secs<=0) return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(160deg,"+P.warmGlow+","+P.card+")"}}>
+<div style={{fontSize:72,marginBottom:20,animation:"float 2s ease-in-out infinite"}}>🎉</div>
+<div style={{fontSize:28,fontWeight:900,color:P.accent,marginBottom:12,fontFamily:"'Noto Serif TC',serif"}}>五分鐘到了！</div>
+<div style={{fontSize:16,color:P.sub,marginBottom:8,textAlign:"center",lineHeight:1.6}}>{props.task?"你剛剛做了「"+props.task+"」":"你剛剛做了 "+(ext?10:5)+" 分鐘"}<br/>這就是最棒的開始！</div>
+<div style={{fontSize:14,color:P.green,marginBottom:40}}>想繼續嗎？停下來也完全沒問題。</div>
+<div style={{display:"flex",flexDirection:"column",gap:12,width:"100%",maxWidth:300}}>
+<button onClick={function(){setSecs(600);setExt(true);setRunning(true);}} style={{...S.btn,background:P.green,color:"#fff",width:"100%",padding:"16px",fontSize:16,fontWeight:700,borderRadius:14}}>💪 再 10 分鐘</button>
+<button onClick={props.onComplete} style={{...S.btn,background:P.accent,color:"#fff",width:"100%",padding:"16px",fontSize:16,fontWeight:700,borderRadius:14}}>✓ 很好！先到這裡</button>
+</div>
+  </div>;
+
+var encourage = secs>240?"才剛開始，你做得到的！":secs>120?"已經過一半了，繼續！":secs>30?"快到了！你超棒！":"最後衝刺！";
+return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(180deg,"+P.card+","+P.bg+")"}}>
+<button onClick={function(){if(confirm("確定放棄？就差一點點了！"))props.onCancel();}} style={{position:"absolute",top:50,left:16,background:"transparent",border:"none",color:P.sub,fontSize:15,cursor:"pointer"}}>✕ 離開</button>
+<div style={{fontSize:14,color:P.sub,marginBottom:4,fontWeight:600}}>⏱️ {ext?"延長模式":"五分鐘啟動法"}</div>
+{props.task&&<div style={{fontSize:16,fontWeight:700,color:P.accent,marginBottom:8,fontFamily:"'Noto Serif TC',serif"}}>{props.task}</div>}
+<div style={{fontSize:13,color:P.sub,marginBottom:40,textAlign:"center",lineHeight:1.5}}>只做 {ext?10:5} 分鐘就好。</div>
+<div style={{fontSize:72,fontWeight:900,color:P.accent,fontFamily:"monospace",letterSpacing:4}}>{fmtClock(secs)}</div>
+<div style={{width:"80%",height:8,background:P.tag,borderRadius:4,overflow:"hidden",marginTop:30}}>
+<div style={{width:(secs/total*100)+"%",height:"100%",background:"linear-gradient(90deg,"+P.green+","+P.accent+")",transition:"width 1s linear",borderRadius:4}}></div>
+</div>
+<div style={{marginTop:16,fontSize:13,color:P.sub}}>{encourage}</div>
+<div style={{marginTop:40,display:"flex",gap:16}}>
+<button onClick={function(){setRunning(!running);}} style={{...S.btn,background:P.tag,color:P.accent,width:60,height:60,borderRadius:30,fontSize:22,display:"flex",alignItems:"center",justifyContent:"center"}}>{running?"⏸":"▶️"}</button>
+<button onClick={function(){setSecs(0);}} style={{...S.btn,background:P.green,color:"#fff",height:60,borderRadius:30,padding:"0 32px",fontSize:16,fontWeight:700}}>我做完了！</button>
+</div>
+  </div>;
+}
+
+/* ====== 例行事項編輯欄位 ====== */
+function RoutineFields(props) {
+var d=props.draft, set=props.setDraft;
+function toggleWD(day){var cur=d.weekdays||[];set(Object.assign({},d,{weekdays:cur.indexOf(day)>=0?cur.filter(function(x){return x!==day;}):cur.concat(day)}));}
+function toggleMD(day){var cur=d.monthdays||[];set(Object.assign({},d,{monthdays:(cur.indexOf(day)>=0?cur.filter(function(x){return x!==day;}):cur.concat(day)).sort(function(a,b){return a-b;})}));}
+function changePeriod(p){set(Object.assign({},d,{period:p,weekdays:p==="weekly"?((d.weekdays&&d.weekdays.length)?d.weekdays:["週一"]):[],monthdays:p==="monthly"?((d.monthdays&&d.monthdays.length)?d.monthdays:[1]):[],month:p==="yearly"?(d.month||"1月"):null}));}
+return <div>
+<div style={{marginBottom:10}}>
+<div style={{fontSize:12,color:P.sub,marginBottom:6}}>圖示</div>
+<div style={{display:"flex",flexWrap:"wrap",gap:5}}>{ICONS.map(function(ic){return <button key={ic} onClick={function(){set(Object.assign({},d,{icon:ic}));}} style={{...S.btn,padding:"5px 9px",fontSize:15,background:d.icon===ic?P.accent:P.card,color:d.icon===ic?"#fff":P.text,border:"1px solid "+(d.icon===ic?P.accent:P.border)}}>{ic}</button>;})}</div>
+</div>
+<div style={{...S.row,flexWrap:"wrap",gap:8,marginBottom:10}}>
+<input style={{...S.inp,flex:2,minWidth:120}} placeholder="事項名稱" value={d.label} onChange={function(e){set(Object.assign({},d,{label:e.target.value}));}} />
+<select style={{...S.inp,flex:1,minWidth:90}} value={d.period} onChange={function(e){changePeriod(e.target.value);}}>
+<option value="daily">每日</option><option value="weekly">每週</option><option value="monthly">每月</option><option value="yearly">每年</option>
+</select>
+</div>
+{d.period==="weekly"&&<div style={{marginBottom:10}}><div style={{fontSize:12,color:P.sub,marginBottom:6}}>哪幾天？</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{WEEKDAYS.map(function(w){var sel=(d.weekdays||[]).indexOf(w)>=0;return <button key={w} onClick={function(){toggleWD(w);}} style={{...S.btn,padding:"6px 12px",fontSize:13,background:sel?P.accent:P.card,color:sel?"#fff":P.text,border:"1px solid "+(sel?P.accent:P.border),fontWeight:sel?700:400}}>{w}</button>;})}</div></div>}
+{d.period==="monthly"&&<div style={{marginBottom:10}}><div style={{fontSize:12,color:P.sub,marginBottom:6}}>每月幾號？</div><div style={{display:"flex",flexWrap:"wrap",gap:5}}>{MONTHDAYS.map(function(n){var sel=(d.monthdays||[]).indexOf(n)>=0;return <button key={n} onClick={function(){toggleMD(n);}} style={{...S.btn,padding:"5px 8px",fontSize:13,background:sel?P.accent:P.card,color:sel?"#fff":P.text,border:"1px solid "+(sel?P.accent:P.border),minWidth:36,fontWeight:sel?700:400}}>{n}</button>;})}</div></div>}
+{d.period==="yearly"&&<div style={{marginBottom:10}}><div style={{fontSize:12,color:P.sub,marginBottom:6}}>哪個月？</div><div style={{display:"flex",flexWrap:"wrap",gap:5}}>{MONTHS.map(function(m){var sel=d.month===m;return <button key={m} onClick={function(){set(Object.assign({},d,{month:m}));}} style={{...S.btn,padding:"6px 12px",fontSize:13,background:sel?P.accent:P.card,color:sel?"#fff":P.text,border:"1px solid "+(sel?P.accent:P.border),fontWeight:sel?700:400}}>{m}</button>;})}</div></div>}
+  </div>;
+}
+
+function scheduleHint(r) {
+if(r.period==="daily")return"每日"; if(r.period==="weekly")return"每週 "+(r.weekdays||[]).join("、");
+if(r.period==="monthly")return"每月 "+(r.monthdays||[]).join("、")+" 號"; if(r.period==="yearly")return"每年 "+(r.month||""); return"";
+}
+
+/* ============================================ */
+/* ====== 主應用 ====== */
+/* ============================================ */
+function App() {
+var _d = useState(loadData), data=_d[0], setData=_d[1];
+var _n = useState(new Date()), now=_n[0], setNow=_n[1];
+var _t = useState("today"), tab=_t[0], setTab=_t[1];
+
+var _dl = useState({name:"",date:""}), newDL=_dl[0], setNewDL=_dl[1];
+var _pend = useState(""), newPending=_pend[0], setNewPending=_pend[1];
+var _alarm = useState({label:"",type:"fixed",time:"",interval:1,start:"09:00",end:"21:00"}), newAlarm=_alarm[0], setNewAlarm=_alarm[1];
+var _ep = useState(false), editPresetsMode=_ep[0], setEditPresetsMode=_ep[1];
+var _np = useState({label:"",type:"fixed",time:"",interval:1,start:"09:00",end:"21:00"}), newPreset=_np[0], setNewPreset=_np[1];
+var _nr = useState({label:"",icon:"⭐",period:"weekly",weekdays:["週一"],monthdays:[],month:null}), newRoutine=_nr[0], setNewRoutine=_nr[1];
+var _srf = useState(false), showRoutineForm=_srf[0], setShowRoutineForm=_srf[1];
+var _eid = useState(null), editingId=_eid[0], setEditingId=_eid[1];
+var _ed = useState({}), editDraft=_ed[0], setEditDraft=_ed[1];
+var _ef = useState(null), editingFocus=_ef[0], setEditingFocus=_ef[1];
+var _fd = useState(null), focusDraft=_fd[0], setFocusDraft=_fd[1];
+
+var _at = useState(null), activeTimer=_at[0], setActiveTimer=_at[1];
+var _tc = useState(null), timerCountdown=_tc[0], setTimerCountdown=_tc[1];
+var _ab = useState(null), activeBreath=_ab[0], setActiveBreath=_ab[1];
+var _abd = useState(null), activeBodyD=_abd[0], setActiveBodyD=_abd[1];
+var _asc = useState(null), activeSC=_asc[0], setActiveSC=_asc[1];
+var _a5 = useState(null), active5m=_a5[0], setActive5m=_a5[1];
+var _wu = useState(null), activeWarmup=_wu[0], setActiveWarmup=_wu[1];
+var _aer = useState(false), showEveningReview=_aer[0], setShowEveningReview=_aer[1];
+
+var _ban = useState(null), banner=_ban[0], setBanner=_ban[1];
+var _burst = useState(false), showBurst=_burst[0], setShowBurst=_burst[1];
+var _wb = useState(false), welcomeBack=_wb[0], setWelcomeBack=_wb[1];
+var _fg = useState(false), showForgive=_fg[0], setShowForgive=_fg[1];
+var _ms = useState(null), activeMilestone=_ms[0], setActiveMilestone=_ms[1];
+var _nudge = useState(null), nudgeText=_nudge[0], setNudgeText=_nudge[1];
+var _tip = useState(null), antiTip=_tip[0], setAntiTip=_tip[1];
+var _mf = useState(false), showMoodForm=_mf[0], setShowMoodForm=_mf[1];
+var _mn = useState(""), moodNote=_mn[0], setMoodNote=_mn[1];
+var _me = useState("😊"), moodEmoji=_me[0], setMoodEmoji=_me[1];
+var _scSetup = useState(false), showSCSetup=_scSetup[0], setShowSCSetup=_scSetup[1];
+var _greet = useState(""), greetMsg=_greet[0], setGreetMsg=_greet[1];
+var _tp = useState(false), showTonePicker=_tp[0], setShowTonePicker=_tp[1];
+var _stf = useState(false), showTreeForm=_stf[0], setShowTreeForm=_stf[1];
+var _cc = useState(false), confirmClear=_cc[0], setConfirmClear=_cc[1];
+var _rp = useState(null), randomPick=_rp[0], setRandomPick=_rp[1];
+var _mq = useState(null), miniQuest=_mq[0], setMiniQuest=_mq[1];
+var _bd = useState(false), showBrainDump=_bd[0], setShowBrainDump=_bd[1];
+var _bdt = useState(""), brainDumpText=_bdt[0], setBrainDumpText=_bdt[1];
+var _shf = useState(false), showHighlightForm=_shf[0], setShowHighlightForm=_shf[1];
+var _hlt = useState(""), highlightText=_hlt[0], setHighlightText=_hlt[1];
+var _hlg = useState("🌟"), highlightTag=_hlg[0], setHighlightTag=_hlg[1];
+var _imp = useState(""), impulseText=_imp[0], setImpulseText=_imp[1];
+var _impa = useState(""), impulseAmount=_impa[0], setImpulseAmount=_impa[1];
+var _impShow = useState(false), showImpulseForm=_impShow[0], setShowImpulseForm=_impShow[1];
+var _ntd = useState({name:"",tasks:[],icon:"🌱"}), newTreeDraft=_ntd[0], setNewTreeDraft=_ntd[1];
+var _ntt = useState(""), newTreeTask=_ntt[0], setNewTreeTask=_ntt[1];
+
+var firedRef = useRef({});
+var snoozedRef = useRef({});
+
+function upd(p) { setData(function(d) { var n = Object.assign({},d,p); return n; }); }
+
+useEffect(function(){ var t=setInterval(function(){setNow(new Date());},1000); return function(){clearInterval(t);}; },[]);
+useEffect(function(){ saveData(data); },[data]);
+
+// Set greeting once
+useEffect(function(){
+setGreetMsg(getSmartGreeting(now.getHours(), data.toneMode));
+},[data.toneMode]);
+
+// Day change
+var lastDate = useRef(todayStr());
+useEffect(function(){
+var today=todayStr();
+if(today!==lastDate.current){
+lastDate.current=today; firedRef.current={};
+upd({completedToday:[],anchor:"",checkedInToday:false,eveningReviewDone:false});
+setGreetMsg(getSmartGreeting(now.getHours(), data.toneMode));
+}
+},[now]);
+
+// Auto-generate routines
+useEffect(function(){
+var today=todayStr();
+// Clear stale completedToday from previous days
+if(data.lastCompletedDate&&data.lastCompletedDate!==today&&(data.completedToday||[]).length>0){
+upd({completedToday:[],checkedInToday:false,eveningReviewDone:false});
+}
+if(data.lastAutoGenDate===today)return;
+var tR=getRoutinesToday(data.routines), ex={}; data.pendingItems.forEach(function(p){ex[p.text]=true;});
+var items=tR.filter(function(r){return !ex[r.label];}).map(function(r){return {id:genId(),text:r.label,priority:"medium",fromRoutine:r.id};});
+upd({pendingItems:items.concat(data.pendingItems),lastAutoGenDate:today});
+},[]);
+
+// Welcome back
+useEffect(function(){
+var lv=localStorage.getItem("adhd_lastVisit"), today=todayStr();
+if(lv&&lv!==today){setWelcomeBack(true);setTimeout(function(){setWelcomeBack(false);},4000);}
+localStorage.setItem("adhd_lastVisit",today);
+},[]);
+
+// Evening review auto-trigger
+useEffect(function(){
+var h=now.getHours();
+if(h>=21&&h<23&&!data.eveningReviewDone&&data.lastReviewDate!==todayStr()&&(data.completedToday||[]).length>0){
+// Don't auto-show if in fullscreen mode
+if(!activeSC&&!activeTimer&&!activeBreath&&!activeBodyD&&!active5m&&!showEveningReview){
+// Only auto-show once per session
+var sessionKey = "adhd_review_prompted_"+todayStr();
+if(!sessionStorage.getItem(sessionKey)){
+sessionStorage.setItem(sessionKey,"1");
+// Gentle prompt via banner instead of forcing
+setBanner("🌙 今天辛苦了，要做晚間回顧嗎？");
+setTimeout(function(){setBanner(null);},8000);
+}
+}
+}
+},[now]);
+
+// Alarms
+useEffect(function(){
+var hh=String(now.getHours()).padStart(2,"0"), mm=String(now.getMinutes()).padStart(2,"0"), cur=hh+":"+mm, dk=todayStr();
+(data.alarms||[]).forEach(function(a){
+var fk=dk+"*"+a.id+"*"+cur;
+if(a.enabled&&a.time===cur&&!firedRef.current[fk]){ firedRef.current[fk]=true; safeNotify(a.label); playSound("alarm"); setBanner(a.label); setTimeout(function(){setBanner(null);},5000); }
+});
+(data.selfCareReminders||[]).forEach(function(r){
+if(!r.enabled)return; var fk="sc_"+dk+"*"+r.id+"*"+cur;
+if(r.time===cur&&!firedRef.current[fk]){
+if(snoozedRef.current[r.presetId]&&Date.now()<snoozedRef.current[r.presetId])return;
+firedRef.current[fk]=true; var preset=SELFCARE.find(function(p){return p.id===r.presetId;});
+if(preset&&!activeSC&&!activeTimer&&!activeBreath&&!activeBodyD){initAudio();playSound("alarm");setActiveSC(preset);}
+}
+});
+},[now]);
+
+// Focus timer tick
+useEffect(function(){
+var t=setInterval(function(){
+setActiveTimer(function(prev){
+if(!prev||!prev.isRunning||prev.isFinished)return prev;
+var cs=prev.template.steps[prev.stepIndex]; if(cs.duration===0)return prev;
+if(prev.secondsLeft>1)return Object.assign({},prev,{secondsLeft:prev.secondsLeft-1});
+playSound("alarm"); safeNotify(cs.text+" 時間到！");
+var ni=prev.stepIndex+1;
+if(ni<prev.template.steps.length){var ns=prev.template.steps[ni];return Object.assign({},prev,{stepIndex:ni,secondsLeft:ns.duration,isRunning:ns.duration>0});}
+else{playSound("complete");return Object.assign({},prev,{isFinished:true,isRunning:false});}
+});
+},1000);
+return function(){clearInterval(t);};
+},[]);
+
+// -- Derived --
+var timeStr = now.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"});
+var dateStr = now.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"});
+var completedCount = (data.completedToday||[]).length;
+var streak = useMemo(function(){return calcStreak(data.completedHistory||{});},[data.completedHistory]);
+var last7 = useMemo(function(){return getLast7(data.completedHistory||{});},[data.completedHistory]);
+var maxL7 = Math.max.apply(null,last7.map(function(d){return d.count;}).concat([1]));
+var sortedPending = (data.pendingItems||[]).slice().sort(function(a,b){return SORT_ORDER[a.priority]-SORT_ORDER[b.priority];});
+var sortedDL = (data.deadlines||[]).slice().sort(function(a,b){return new Date(a.date)-new Date(b.date);});
+var weekStats = useMemo(function(){return getWeekStats(data.completedHistory||{});},[data.completedHistory]);
+var dynamicMsg = useMemo(function(){return getDynamicEncouragement(data, completedCount, data.toneMode);},[data,completedCount]);
+var smartSuggestions = useMemo(function(){return getSmartSuggestions(data, now);},[data,now]);
+var tone = data.toneMode||"sweet";
+var toneInfo = TONE_MODES[tone];
+var _cMsg = useState(null), completeMsg=_cMsg[0], setCompleteMsg=_cMsg[1];
+
+// -- Helpers --
+function prepStart(){if(!data.leaveTime)return null;var p=data.leaveTime.split(":"),h=+p[0],m=+p[1];var t=((h*60+m-(data.prepMinutes||0))%1440+1440)%1440;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");}
+function minsToLeave(){if(!data.leaveTime)return null;var p=data.leaveTime.split(":"),h=+p[0],m=+p[1];return h*60+m-(now.getHours()*60+now.getMinutes());}
+function leaveCD(){var d=minsToLeave();if(d===null)return null;if(d<0)return"已出發 ✓";if(d===0)return"現在出門！";return d>=60?Math.floor(d/60)+" 小時 "+d%60+" 分後出門":d+" 分鐘後出門";}
+function prepCD(){var ps=prepStart();if(!ps)return null;var pp=ps.split(":"),diff=+pp[0]*60+ +pp[1]-(now.getHours()*60+now.getMinutes());var mtl=minsToLeave();if(diff<=0&&mtl!==null&&mtl>0)return"🔔 現在開始準備！";if(diff>0)return(diff>=60?Math.floor(diff/60)+" 小時 "+diff%60+" 分":diff+" 分鐘")+"後開始準備";return null;}
+var urgent = (function(){var d=minsToLeave();return d!==null&&d<=(data.prepMinutes||0)&&d>0;})();
+
+function addPending(text,priority){var t=(text||newPending).trim();if(!t)return;upd({pendingItems:data.pendingItems.concat([{id:genId(),text:t,priority:priority||"medium"}])});if(!text)setNewPending("");}
+
+function completePending(id){
+var item=data.pendingItems.find(function(p){return p.id===id;});
+initAudio();playSound("complete");setShowBurst(true);setTimeout(function(){setShowBurst(false);},800);
+var cmArr=TONE_TEXT.onComplete[tone]||TONE_TEXT.onComplete.sweet;
+var cmsg=cmArr[Math.floor(Math.random()*cmArr.length)];
+setCompleteMsg(cmsg);setTimeout(function(){setCompleteMsg(null);},2000);
+var today=todayStr(),hist=Object.assign({},data.completedHistory);hist[today]=(hist[today]||0)+1;
+var newTotal=(data.totalCompleted||0)+1;
+var newCT=data.completedToday.concat([{text:item?item.text:"",time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})}]);
+var todayCount=newCT.length;
+var routines=(item&&item.fromRoutine)?data.routines.map(function(r){return r.id===item.fromRoutine?Object.assign({},r,{lastDone:today}):r;}):data.routines;
+// Track best day
+var bestDay=data.bestDay||0, bestDayDate=data.bestDayDate;
+if(todayCount>bestDay){bestDay=todayCount;bestDayDate=today;}
+var base={pendingItems:data.pendingItems.filter(function(p){return p.id!==id;}),completedToday:newCT,completedHistory:hist,totalCompleted:newTotal,routines:routines,bestDay:bestDay,bestDayDate:bestDayDate,lastCompletedDate:today};
+// Also count as checked in
+if(!data.checkedInToday||data.lastCheckinDate!==today){
+var newCS=(data.lastCheckinDate===function(){var d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}())?(data.checkinStreak||0)+1:1;
+base.checkedInToday=true;base.lastCheckinDate=today;base.checkinStreak=newCS;
+}
+var curMilestones=TONE_TEXT.milestones[data.toneMode||"sweet"]||TONE_TEXT.milestones.sweet;
+var milestone=curMilestones.find(function(m){return m.count===todayCount;});
+if(milestone&&(data.milestoneSeen||[]).indexOf(today+"*"+todayCount)<0){
+setTimeout(function(){playSound("milestone");setActiveMilestone(milestone);},900);
+base.milestoneSeen=(data.milestoneSeen||[]).concat([today+"*"+todayCount]);
+}
+upd(base);
+}
+
+function forgiveItems(){
+var low=data.pendingItems.filter(function(p){return p.priority==="low";});
+var items=low.length>0?low:data.pendingItems;
+if(!items.length)return;
+initAudio();playSound("sakura");setShowForgive(true);
+var ids={}; items.forEach(function(i){ids[i.id]=true;});
+var dropCount=Object.keys(ids).length;
+var dropHist=Object.assign({},data.strategicDropHistory||{});
+var today=todayStr();
+dropHist[today]=(dropHist[today]||0)+dropCount;
+upd({pendingItems:data.pendingItems.filter(function(p){return !ids[p.id];}),forgiveCount:(data.forgiveCount||0)+1,strategicDrops:(data.strategicDrops||0)+dropCount,strategicDropHistory:dropHist});
+}
+
+function doCheckin(){
+initAudio();playSound("checkin");
+var today=todayStr();
+var yesterday=function(){var d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}();
+var newStreak=(data.lastCheckinDate===yesterday)?(data.checkinStreak||0)+1:1;
+upd({checkedInToday:true,lastCheckinDate:today,checkinStreak:newStreak});
+}
+
+// Alarm helpers
+function addAlarmFn(){
+if(!newAlarm.label.trim())return; requestNotif();
+var na=(data.alarms||[]).slice();
+if(newAlarm.type==="fixed"){
+if(!newAlarm.time)return;
+if(!na.some(function(a){return a.label===newAlarm.label&&a.time===newAlarm.time;}))na.push({id:genId(),label:newAlarm.label,time:newAlarm.time,enabled:true});
+} else {
+if(!newAlarm.interval||!newAlarm.start||!newAlarm.end)return;
+var ss=newAlarm.start.split(":"),es=newAlarm.end.split(":");
+var cur=+ss[0]*60+ +ss[1], end=+es[0]*60+ +es[1], intM=Math.max(0.5,Number(newAlarm.interval))*60;
+while(cur<=end){
+var ts=String(Math.floor(cur/60)).padStart(2,"0")+":"+String(cur%60).padStart(2,"0");
+if(!na.some(function(a){return a.label===newAlarm.label&&a.time===ts;}))na.push({id:genId(),label:newAlarm.label,time:ts,enabled:true});
+cur+=intM;
+}
+}
+upd({alarms:na});setNewAlarm({label:"",type:"fixed",time:"",interval:1,start:"09:00",end:"21:00"});
+}
+function applyPreset(preset){
+requestNotif();var na=(data.alarms||[]).slice();
+if(preset.type==="fixed"){if(!na.some(function(a){return a.label===preset.label&&a.time===preset.time;}))na.push({id:genId(),label:preset.label,time:preset.time,enabled:true});}
+else{var ss=preset.start.split(":"),es=preset.end.split(":");var cur=+ss[0]*60+ +ss[1],end=+es[0]*60+ +es[1],intM=Math.max(0.5,Number(preset.interval))*60;
+while(cur<=end){var ts=String(Math.floor(cur/60)).padStart(2,"0")+":"+String(cur%60).padStart(2,"0");if(!na.some(function(a){return a.label===preset.label&&a.time===ts;}))na.push({id:genId(),label:preset.label,time:ts,enabled:true});cur+=intM;}}
+upd({alarms:na});
+}
+
+function startFocus(tpl){if(!tpl.steps||!tpl.steps.length)return alert("沒有步驟！");initAudio();setTimerCountdown({template:tpl,count:3});}
+
+useEffect(function(){
+if(!timerCountdown)return;
+if(timerCountdown.count<=0){var tpl=timerCountdown.template;setActiveTimer({template:tpl,stepIndex:0,secondsLeft:tpl.steps[0].duration,isRunning:tpl.steps[0].duration>0,isFinished:false});setTimerCountdown(null);return;}
+var t=setTimeout(function(){playSound("tick");setTimerCountdown(Object.assign({},timerCountdown,{count:timerCountdown.count-1}));},1000);return function(){clearTimeout(t);};
+},[timerCountdown]);
+
+function skipStep(){
+setActiveTimer(function(prev){
+if(!prev)return prev;var ni=prev.stepIndex+1;
+if(ni<prev.template.steps.length){var ns=prev.template.steps[ni];return Object.assign({},prev,{stepIndex:ni,secondsLeft:ns.duration,isRunning:ns.duration>0});}
+else{playSound("complete");upd({focusCompleted:(data.focusCompleted||0)+1});return Object.assign({},prev,{isFinished:true,isRunning:false});}
+});
+}
+
+function saveMood(){upd({moodLog:data.moodLog.concat([{date:todayStr(),time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}),energy:data.todayEnergy,mood:moodEmoji,note:moodNote}])});setMoodNote("");setShowMoodForm(false);}
+
+function handleSuggestionAction(s){
+if(s.action==="eat"){var p=SELFCARE.find(function(x){return x.id==="sc1";}); if(p){initAudio();setActiveSC(p);}}
+if(s.action==="sleep"){var p2=SELFCARE.find(function(x){return x.id==="sc2";}); if(p2){initAudio();setActiveSC(p2);}}
+if(s.action==="break"){var p3=SELFCARE.find(function(x){return x.id==="sc4";}); if(p3){initAudio();setActiveSC(p3);}}
+if(s.action==="forgive")forgiveItems();
+if(s.action==="anchor"){var el=document.getElementById("anchor-input");if(el)el.focus();}
+if(s.action==="5min"){initAudio();setActiveWarmup({task:(sortedPending[0]&&sortedPending[0].text)||""});}
+}
+
+// ============ FULLSCREEN MODES ============
+if(showEveningReview) return <EveningReview data={data}
+onClose={function(){setShowEveningReview(false);upd({eveningReviewDone:true,lastReviewDate:todayStr()});}}
+onSetTomorrow={function(txt){upd({anchor:txt});}}
+onDump={function(items){var newItems=items.map(function(t){return{id:genId(),text:t,priority:"low"};});upd({pendingItems:data.pendingItems.concat(newItems)});}} />;
+if(activeSC) return <SelfCareScreen preset={activeSC}
+onComplete={function(){setActiveSC(null);}}
+onSnooze={function(){snoozedRef.current[activeSC.id]=Date.now()+600000;setActiveSC(null);}} />;
+if(activeWarmup) return <DopamineWarmup onDone={function(){var task=activeWarmup.task;setActiveWarmup(null);setActive5m({task:task});}} onSkip={function(){var task=activeWarmup.task;setActiveWarmup(null);setActive5m({task:task});}} />;
+if(active5m) return <FiveMinScreen task={active5m.task} onComplete={function(){setActive5m(null);}} onCancel={function(){setActive5m(null);}} />;
+if(activeBreath) return <BreathScreen pattern={activeBreath} onClose={function(){setActiveBreath(null);}} onComplete={function(){upd({focusCompleted:(data.focusCompleted||0)+1});}} />;
+if(activeBodyD) return <BodyDoubleScreen minutes={activeBodyD} onClose={function(){setActiveBodyD(null);}} />;
+
+if(timerCountdown) return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:"linear-gradient(160deg,"+P.warmGlow+","+P.bg+")"}}>
+<div style={{fontSize:14,color:P.sub,marginBottom:24,fontWeight:500}}>{timerCountdown.template.title}</div>
+<div style={{fontSize:120,fontWeight:900,color:P.accent,fontFamily:"'Noto Serif TC',serif",animation:"pulse 1s ease-in-out infinite",lineHeight:1}}>{timerCountdown.count}</div>
+<div style={{fontSize:16,color:P.sub,marginTop:24}}>第一步：{timerCountdown.template.steps[0].text}</div>
+  </div>;
+
+if(activeTimer){
+if(activeTimer.isFinished) return <div style={{...S.app,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,background:"linear-gradient(160deg,"+P.warmGlow+","+P.card+")"}}>
+<div style={{fontSize:72,marginBottom:20,animation:"float 2s ease-in-out infinite"}}>🎉</div>
+<div style={{fontSize:28,fontWeight:900,color:P.accent,marginBottom:12,fontFamily:"'Noto Serif TC',serif"}}>太棒了！順利過關！</div>
+<div style={{fontSize:16,color:P.sub,marginBottom:40,textAlign:"center",lineHeight:1.6}}>「{activeTimer.template.title}」完成<br/>每一小步都是勝利</div>
+<button onClick={function(){setActiveTimer(null);}} style={{...S.btn,background:P.accent,color:"#fff",padding:"16px 48px",fontSize:18,fontWeight:700,borderRadius:30}}>完成返回</button>
+</div>;
+var cs=activeTimer.template.steps[activeTimer.stepIndex];
+var ns=activeTimer.template.steps[activeTimer.stepIndex+1];
+var tS=cs.duration, prog=tS>0?((tS-activeTimer.secondsLeft)/tS)*100:100;
+return <div style={{...S.app,padding:24,display:"flex",flexDirection:"column",background:"linear-gradient(180deg,"+P.card+","+P.bg+")"}}>
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:30,paddingTop:10}}>
+<button onClick={function(){if(confirm("確定放棄？"))setActiveTimer(null);}} style={{background:"transparent",border:"none",color:P.sub,fontSize:15,cursor:"pointer",padding:8}}>✕ 結束</button>
+<span style={{color:P.sub,fontSize:13,fontWeight:700}}>{activeTimer.template.icon} {activeTimer.stepIndex+1}/{activeTimer.template.steps.length}</span>
+</div>
+<div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
+<div style={{fontSize:24,fontWeight:700,color:P.text,marginBottom:30,textAlign:"center",fontFamily:"'Noto Serif TC',serif"}}>{cs.text}</div>
+{cs.duration>0?<div style={{display:"flex",flexDirection:"column",alignItems:"center",width:"100%"}}>
+<div style={{fontSize:68,fontWeight:900,color:P.accent,fontFamily:"monospace",letterSpacing:4}}>{fmtClock(activeTimer.secondsLeft)}</div>
+<div style={{width:"75%",height:8,background:P.tag,borderRadius:4,overflow:"hidden",marginTop:24}}><div style={{width:prog+"%",height:"100%",background:"linear-gradient(90deg,"+P.accent+","+P.accentLight+")",transition:"width 1s linear",borderRadius:4}}></div></div>
+</div>:<div style={{width:"80%",padding:40,borderRadius:20,background:P.tag,textAlign:"center"}}><div style={{fontSize:17,color:P.sub,lineHeight:1.6}}>不限時<br/>完成後點「下一步」</div></div>}
+<div style={{marginTop:44,display:"flex",gap:16}}>
+{cs.duration>0&&<button onClick={function(){setActiveTimer(Object.assign({},activeTimer,{isRunning:!activeTimer.isRunning}));}} style={{...S.btn,background:P.tag,color:P.accent,width:60,height:60,borderRadius:30,fontSize:22,display:"flex",alignItems:"center",justifyContent:"center"}}>{activeTimer.isRunning?"⏸":"▶️"}</button>}
+<button onClick={skipStep} style={{...S.btn,background:P.accent,color:"#fff",height:60,borderRadius:30,padding:"0 36px",fontSize:17,fontWeight:700,display:"flex",alignItems:"center",gap:8}}>完成，下一步 ⏭</button>
+</div>
+{ns&&<div style={{marginTop:36,color:P.sub,fontSize:14,background:P.tag,padding:"10px 20px",borderRadius:20}}>👉 下一步：{ns.text} {ns.duration>0?"("+fmtTime(ns.duration)+")":"(不限時)"}</div>}
+</div>
+</div>;
+}
+
+// ============ MAIN UI ============
+return <div style={S.app}>
+{showBurst&&<div style={{position:"fixed",top:"40%",left:"50%",transform:"translate(-50%,-50%)",zIndex:9999,pointerEvents:"none"}}>{["🎉","✨","⭐","💪","🌟"].map(function(e,i){return <span key={i} style={{position:"absolute",fontSize:28,animation:"confetti .8s ease-out forwards",animationDelay:i*0.05+"s",left:(i-2)*30+"px"}}>{e}</span>;})}</div>}
+<ForgiveOverlay show={showForgive} tone={tone} onDone={function(){setShowForgive(false);}} />
+<MilestonePop milestone={activeMilestone} onClose={function(){setActiveMilestone(null);}} />
+
+{welcomeBack&&<div style={{position:"fixed",top:0,left:0,right:0,zIndex:999,background:"linear-gradient(135deg,"+P.accent+","+P.accentLight+")",color:"#fff",padding:"calc(env(safe-area-inset-top,0px) + 16px) 20px 16px",fontSize:17,textAlign:"center",fontWeight:700,animation:"slideUp .4s ease-out"}}>歡迎回來！新的一天 ✨{streak>1&&<div style={{fontSize:13,marginTop:4,opacity:.9}}>🔥 連續 {streak} 天</div>}</div>}
+
+{banner&&!welcomeBack&&<div onClick={function(){if(banner.indexOf("晚間回顧")>=0){setBanner(null);setShowEveningReview(true);}else{setBanner(null);}}} style={{position:"fixed",top:0,left:0,right:0,zIndex:999,background:P.accent,color:"#fff",padding:"calc(env(safe-area-inset-top,0px) + 14px) 20px 14px",fontSize:16,textAlign:"center",fontWeight:700,cursor:"pointer"}}>⏰ {banner}</div>}
+
+{nudgeText&&<div onClick={function(){setNudgeText(null);}} style={{position:"fixed",bottom:100,left:"50%",transform:"translateX(-50%)",zIndex:9997,background:tone==="toxic"?"#4a3a5a":tone==="drill"?"#5a3a2a":P.accent,color:"#fff",padding:"16px 24px",borderRadius:20,fontSize:15,maxWidth:"85%",textAlign:"center",boxShadow:"0 8px 30px rgba(0,0,0,.3)",animation:"slideUp .4s ease-out",lineHeight:1.6,cursor:"pointer"}}>{tone==="toxic"?"💀":tone==="drill"?"📋":"💛"} {nudgeText}</div>}
+
+{/* Header */}
+<div style={{padding:"calc(env(safe-area-inset-top,0px) + 20px) 18px 14px",borderBottom:"1px solid "+P.border,background:"linear-gradient(180deg,"+P.card+","+P.bg+")"}}>
+  <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+    <div>
+      <div style={{display:"flex",alignItems:"center",gap:8}}>
+        <div style={{fontSize:24,fontWeight:900,letterSpacing:1,color:P.accent,fontFamily:"'Noto Serif TC',serif"}}>今日總覽</div>
+        <button onClick={function(){setTab("settings");}} style={{...S.btn,padding:"4px 10px",fontSize:13,background:toneInfo.bg,color:toneInfo.color,border:"1.5px solid "+toneInfo.color+"50",borderRadius:20,fontWeight:700,display:"flex",alignItems:"center",gap:4}}>{toneInfo.emoji}<span style={{fontSize:11}}>{toneInfo.label}</span></button>
+      </div>
+      <div style={{fontSize:13,color:P.sub,marginTop:4}}>{dateStr}</div>
+      {streak>0&&<div style={{fontSize:12,color:P.reward,fontWeight:700,marginTop:2}}>🔥 連續 {streak} 天</div>}
+    </div>
+    <div style={{textAlign:"right"}}>
+      <div style={{fontSize:28,fontWeight:700,color:P.accent,fontFamily:"monospace"}}>{timeStr}</div>
+      {completedCount>0&&<div style={{fontSize:12,color:P.green,fontWeight:600,marginTop:2}}>完成 {completedCount} 件 🎯</div>}
+    </div>
+  </div>
+
+  <div style={{display:"flex",gap:6,marginTop:14,overflowX:"auto",paddingBottom:4}}>
+    {[["today","📋 總覽"],["tree","🌱 種樹"],["focus","⏳ 專注"],["selfcare","💛 照顧"],["routines","🔁 例行"],["alarms","⏰ 提醒"],["life","🧮 人生"],["stats","📊 回顧"],["settings","⚙️"]].map(function(x){return <button key={x[0]} onClick={function(){setTab(x[0]);}} style={{...S.btn,padding:"8px 16px",fontSize:13,flexShrink:0,fontWeight:600,background:tab===x[0]?P.accent:"transparent",color:tab===x[0]?"#fff":P.sub,border:tab===x[0]?"none":"1px solid "+P.border}}>{x[1]}</button>;})}
+  </div>
+</div>
+
+{/* ========== 總覽 ========== */}
+{tab==="today"&&<div>
+  {/* 每日簽到 */}
+  <DailyCheckin data={data} onCheckin={doCheckin} />
+
+  {/* 人生迷你倒數條 */}
+  {data.lifeBirthday&&(function(){
+    var bp=data.lifeBirthday.split("-"), bd=new Date(+bp[0],+bp[1]-1,+bp[2]);
+    var today=new Date(); today.setHours(0,0,0,0); bd.setHours(0,0,0,0);
+    var targetAge=data.lifeTargetAge||80;
+    var deathDate=new Date(bd); deathDate.setFullYear(deathDate.getFullYear()+targetAge);
+    var totalDays=Math.floor((deathDate-bd)/86400000);
+    var livedDays=Math.floor((today-bd)/86400000);
+    var remainDays=Math.max(0,Math.floor((deathDate-today)/86400000));
+    var progress=Math.min(1,livedDays/totalDays);
+    var pct=Math.floor(progress*100);
+    return <button onClick={function(){setTab("life");}} style={{margin:"8px 14px 0",display:"flex",alignItems:"center",gap:10,padding:"10px 16px",background:P.card,border:"1px solid "+P.border,borderRadius:12,cursor:"pointer",width:"calc(100% - 28px)",fontFamily:"inherit",textAlign:"left"}}>
+      <span style={{fontSize:16,flexShrink:0}}>⏳</span>
+      <div style={{flex:1,minWidth:0}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
+          <span style={{fontSize:11,color:P.sub}}>人生第 <strong style={{color:P.accent}}>{livedDays.toLocaleString()}</strong> 天</span>
+          <span style={{fontSize:11,color:P.accent,fontWeight:700}}>還剩 {remainDays.toLocaleString()} 天</span>
+        </div>
+        <div style={{height:4,background:P.tag,borderRadius:2,overflow:"hidden"}}>
+          <div style={{width:pct+"%",height:"100%",background:"linear-gradient(90deg,"+P.reward+","+P.accent+")",borderRadius:2}}></div>
+        </div>
+      </div>
+      <span style={{fontSize:11,color:P.sub,fontWeight:700,flexShrink:0}}>{pct}%</span>
+    </button>;
+  })()}
+
+  {/* 問候 + 錨點 hero */}
+  <div style={{margin:"12px 14px 0",borderRadius:16,overflow:"hidden",border:"1px solid "+P.reward+"25",background:"linear-gradient(135deg,"+P.warmGlow+"80,"+P.card+")"}}>
+    <div style={{padding:"16px 20px 12px"}}>
+      <div style={{fontSize:16,fontWeight:700,color:P.accent,fontFamily:"'Noto Serif TC',serif",marginBottom:4}}>{greetMsg}</div>
+      <div style={{fontSize:13,color:P.sub,lineHeight:1.5}}>{dynamicMsg}</div>
+    </div>
+    <div style={{padding:"0 20px 18px"}}>
+      {data.anchor?
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <div style={{flex:1}}>
+            <div style={{fontSize:11,color:P.reward,fontWeight:700,letterSpacing:1,marginBottom:4}}>⚓ 今日錨點</div>
+            <div style={{fontSize:20,fontWeight:900,color:P.accent,fontFamily:"'Noto Serif TC',serif",lineHeight:1.3}}>{data.anchor}</div>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:4,flexShrink:0}}>
+            <button onClick={function(){
+              initAudio();playSound("complete");setShowBurst(true);setTimeout(function(){setShowBurst(false);},800);
+              var today=todayStr(),hist=Object.assign({},data.completedHistory);hist[today]=(hist[today]||0)+1;
+              var newCT=data.completedToday.concat([{text:"⚓ "+data.anchor,time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})}]);
+              var newTotal=(data.totalCompleted||0)+1;
+              var bestDay=data.bestDay||0,bestDayDate=data.bestDayDate;if(newCT.length>bestDay){bestDay=newCT.length;bestDayDate=today;}
+              upd({anchor:"",completedToday:newCT,completedHistory:hist,totalCompleted:newTotal,bestDay:bestDay,bestDayDate:bestDayDate,lastCompletedDate:today});
+            }} style={{...S.btn,background:P.green,color:"#fff",padding:"8px 14px",fontSize:13,fontWeight:700,borderRadius:20}}>完成 ✓</button>
+            <button onClick={function(){upd({anchor:""});}} style={{...S.btn,background:"transparent",color:P.sub,padding:"4px 14px",fontSize:11,borderRadius:20}}>清除</button>
+          </div>
+        </div>
+      :
+        <div>
+          <div style={{fontSize:11,color:P.reward,fontWeight:700,letterSpacing:1,marginBottom:6}}>⚓ 今天最重要的一件事</div>
+          <input id="anchor-input" style={{...S.inp,fontSize:16,fontWeight:700,borderColor:P.reward+"40",background:P.card}} placeholder="輸入你的錨點…" value={data.anchor} onChange={function(e){upd({anchor:e.target.value});}} />
+        </div>
+      }
+    </div>
+  </div>
+
+  {/* 智慧建議卡片 */}
+  <SmartSuggestionCards suggestions={smartSuggestions} onAction={handleSuggestionAction} />
+
+  <div style={S.sec}><div style={S.sB}>
+    <EnergyPicker value={data.todayEnergy} onChange={function(v){upd({todayEnergy:v});}} />
+    <div style={{marginTop:14}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}}>
+        <span style={{fontSize:12,color:P.sub,fontWeight:500}}>感官壓力：</span>
+        <span style={{fontSize:12,fontWeight:700,color:(data.sensoryLoad||3)>=7?P.danger:(data.sensoryLoad||3)>=4?P.orange:P.green}}>
+          {(data.sensoryLoad||3)>=7?"🔴 過載":(data.sensoryLoad||3)>=4?"🟡 偏高":"🟢 還好"} ({data.sensoryLoad||3}/10)
+        </span>
+      </div>
+      <input type="range" min="1" max="10" value={data.sensoryLoad||3} onChange={function(e){upd({sensoryLoad:parseInt(e.target.value)});}}
+        style={{width:"100%",height:6,accentColor:(data.sensoryLoad||3)>=7?P.danger:(data.sensoryLoad||3)>=4?P.orange:P.green}} />
+      <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:P.sub,marginTop:2}}><span>平靜</span><span>快爆炸</span></div>
+    </div>
+    {(data.sensoryLoad||3)>=7&&<div style={{marginTop:12,padding:"12px 14px",background:P.danger+"10",border:"1px solid "+P.danger+"30",borderRadius:12,fontSize:13,color:P.danger,lineHeight:1.5}}>
+      ⚠️ 感官快過載了。建議先做呼吸練習，或去一個安靜的地方。下方冒險選單已切換為低耗能模式。
+    </div>}
+  </div></div>
+
+  {/* 強制放下 */}
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>🚨 強制放下</span><span style={{fontSize:12,color:P.sub}}>照顧自己優先</span></div>
+    <div style={S.sB}>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>
+        {SELFCARE.map(function(p){return <button key={p.id} onClick={function(){initAudio();setActiveSC(p);}} style={{...S.btn,flex:1,minWidth:65,padding:"10px 6px",fontSize:12,fontWeight:600,background:P.card,color:p.color,border:"2px solid "+p.color+"40",borderRadius:14,display:"flex",flexDirection:"column",alignItems:"center",gap:2}}><span style={{fontSize:20,lineHeight:1.2,height:24,display:"flex",alignItems:"center"}}>{p.emoji}</span><span>{p.label}</span></button>;})}
+      </div>
+      <button onClick={function(){setShowSCSetup(!showSCSetup);}} style={{...S.btn,width:"100%",background:P.tag,color:P.sub,fontSize:12,padding:"8px"}}>{showSCSetup?"收起":"⏰ 設定定時提醒"}</button>
+      {showSCSetup&&<div style={{marginTop:12,background:P.tag,borderRadius:12,padding:12}}>
+        <div style={{fontSize:12,color:P.sub,marginBottom:8}}>設定時間自動彈出全螢幕提醒</div>
+        {SELFCARE.map(function(p){
+          var existing=(data.selfCareReminders||[]).find(function(r){return r.presetId===p.id;});
+          return <div key={p.id} style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+            <span style={{fontSize:16}}>{p.emoji}</span><span style={{flex:1,fontSize:13}}>{p.label}</span>
+            {existing?<div style={{display:"flex",alignItems:"center",gap:6}}>
+              <span style={{fontSize:14,fontFamily:"monospace",color:P.accent,fontWeight:700,background:P.card,padding:"6px 12px",borderRadius:8,border:"1px solid "+P.accent+"30"}}>{existing.time}</span>
+              <button onClick={function(){upd({selfCareReminders:data.selfCareReminders.filter(function(r){return r.id!==existing.id;})});}} style={{...S.btn,background:"#fbe9e2",color:P.danger,padding:"6px 10px",fontSize:12,borderRadius:8}}>✕</button>
+            </div>:
+            <div style={{display:"flex",alignItems:"center",gap:4}}>
+              <input type="time" id={"sc-time-"+p.id} style={{...S.inp,width:100,padding:"8px 10px",fontSize:14,fontWeight:600,color:P.accent,background:P.card,border:"1.5px solid "+P.accent+"40",borderRadius:8,textAlign:"center"}} />
+              <button onClick={function(){var inp=document.getElementById("sc-time-"+p.id);if(inp&&inp.value){upd({selfCareReminders:(data.selfCareReminders||[]).concat([{id:genId(),presetId:p.id,time:inp.value,enabled:true}])});requestNotif();inp.value="";}}} style={{...S.btn,background:P.accent,color:"#fff",padding:"8px 12px",fontSize:12,fontWeight:700,borderRadius:8}}>設定</button>
+            </div>}
+          </div>;
+        })}
+      </div>}
+    </div>
+  </div>
+
+  {/* 防拖延 */}
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>🎯 防拖延</span>
+    <button onClick={function(){var arr=TONE_TEXT.antiTips[tone]||ANTI_TIPS;var t=arr[Math.floor(Math.random()*arr.length)];setAntiTip(t);setTimeout(function(){setAntiTip(null);},8000);}} style={{...S.btn,background:P.warmGlow,color:P.orange,padding:"5px 12px",fontSize:12,fontWeight:600,border:"1px solid "+P.orange+"30"}}>💡 給我一招</button></div>
+    <div style={S.sB}>
+      {antiTip&&<div style={{background:P.orange+"10",border:"1px solid "+P.orange+"30",borderRadius:12,padding:"12px 14px",marginBottom:12,fontSize:14,color:P.orange,lineHeight:1.5,animation:"fadeIn .3s ease-out"}}>{antiTip}</div>}
+      <button onClick={function(){initAudio();setActiveWarmup({task:(sortedPending[0]&&sortedPending[0].text)||""});}} style={{...S.btn,width:"100%",background:"linear-gradient(135deg,"+P.accent+","+P.accentLight+")",color:"#fff",padding:"16px",fontSize:16,fontWeight:700,borderRadius:14}}>⏱️ 五分鐘啟動法 — 只做 5 分鐘就好</button>
+      <div style={{fontSize:12,color:P.sub,textAlign:"center",marginTop:6}}>通常一旦開始就停不下來 ✨</div>
+    </div>
+  </div>
+
+  {/* 出門時間 */}
+  <div style={{...S.sec,border:urgent?"2px solid "+P.danger:"1px solid "+P.border}}>
+    <div style={S.sH}><span style={S.sT}>🚪 出門時間</span>{leaveCD()&&<span style={{fontSize:13,color:urgent?P.danger:P.green,fontWeight:700}}>{leaveCD()}</span>}</div>
+    <div style={S.sB}>
+      <input type="time" style={{...S.inp,maxWidth:160,marginBottom:10}} value={data.leaveTime} onChange={function(e){upd({leaveTime:e.target.value});}} />
+      <div style={{fontSize:12,color:P.sub,marginBottom:8}}>準備時間</div>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:6,marginBottom:12}}>
+        <ScrollWheelPicker label="時" items={[0,1,2,3]} value={Math.floor((data.prepMinutes||0)/60)} onChange={function(v){upd({prepMinutes:v*60+(data.prepMinutes||0)%60});}} width={56} />
+        <div style={{fontSize:24,fontWeight:700,color:P.sub,paddingTop:18}}>:</div>
+        <ScrollWheelPicker label="分" items={[0,5,10,15,20,25,30,35,40,45,50,55]} value={Math.round(((data.prepMinutes||0)%60)/5)*5} onChange={function(v){upd({prepMinutes:Math.floor((data.prepMinutes||0)/60)*60+v});}} width={56} />
+      </div>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10,justifyContent:"center"}}>
+        {[15,30,45,60,90].map(function(m){return <button key={m} onClick={function(){upd({prepMinutes:m});}} style={{...S.btn,padding:"5px 12px",fontSize:12,background:data.prepMinutes===m?P.accent:P.card,color:data.prepMinutes===m?"#fff":P.text,border:"1px solid "+(data.prepMinutes===m?P.accent:P.border),borderRadius:20}}>{m>=60?(m/60)+"h":m+"分"}</button>;})}
+      </div>
+      {prepStart()&&<div style={{background:urgent?"#fbe9e2":P.tag,borderRadius:10,padding:"10px 14px",fontSize:14}}>準備：<strong style={{color:urgent?P.danger:P.accent}}>{prepStart()}</strong>{prepCD()&&<div style={{marginTop:4,fontSize:13,color:urgent?P.danger:P.sub}}>{prepCD()}</div>}</div>}
+    </div>
+  </div>
+
+  {/* 截止倒數 */}
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>📅 截止倒數</span></div>
+    <div style={S.sB}>
+      <div style={{...S.row,marginBottom:12,flexWrap:"wrap"}}>
+        <input style={{...S.inp,flex:2,minWidth:100}} placeholder="事項" value={newDL.name} onChange={function(e){setNewDL({name:e.target.value,date:newDL.date});}} onKeyDown={function(e){if(e.key==="Enter"){if(newDL.name.trim()&&newDL.date){upd({deadlines:data.deadlines.concat([{id:genId(),name:newDL.name,date:newDL.date}])});setNewDL({name:"",date:""});}}}} />
+        <input type="date" style={{...S.inp,flex:1,minWidth:100}} value={newDL.date} onChange={function(e){setNewDL({name:newDL.name,date:e.target.value});}} />
+        <button style={{...S.btn,background:P.accent,color:"#fff"}} onClick={function(){if(newDL.name.trim()&&newDL.date){upd({deadlines:data.deadlines.concat([{id:genId(),name:newDL.name,date:newDL.date}])});setNewDL({name:"",date:""});}}}>新增</button>
+      </div>
+      {sortedDL.map(function(dl,i){return <div key={dl.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"10px 0",borderTop:i>0?"1px solid "+P.border:"none"}}><div style={{flex:1,fontSize:15}}>{dl.name}</div><div style={{...S.row,gap:8}}><DayBadge n={daysLeftFn(dl.date)} /><button style={{...S.btn,background:"#fbe9e2",color:P.danger,padding:"5px 10px",fontSize:12}} onClick={function(){upd({deadlines:data.deadlines.filter(function(d){return d.id!==dl.id;})});}}>✕</button></div></div>;})}
+    </div>
+  </div>
+
+  {/* 冒險選單（原暫放區） */}
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>🗺️ 冒險選單</span>
+    <div style={{...S.row}}><button onClick={function(){var arr=TONE_TEXT.nudges[tone]||NUDGES;var t=arr[Math.floor(Math.random()*arr.length)];setNudgeText(t);setTimeout(function(){setNudgeText(null);},6000);}} style={{...S.btn,background:P.warmGlow,color:P.orange,padding:"5px 12px",fontSize:12,fontWeight:600,border:"1px solid "+P.orange+"30"}}>{tone==="toxic"?"💀 選不了？":tone==="drill"?"🔥 選一個":"🫂 換個冒險"}</button><span style={{fontSize:12,color:P.sub}}>{sortedPending.length} 項</span></div></div>
+    <div style={S.sB}>
+      <div style={{...S.row,marginBottom:10,gap:8}}>
+        <input style={{...S.inp,flex:1}} placeholder="新增一個冒險選項…" value={newPending} onChange={function(e){setNewPending(e.target.value);}} onKeyDown={function(e){if(e.key==="Enter")addPending();}} />
+        <button style={{...S.btn,background:P.accent,color:"#fff",padding:"10px 16px"}} onClick={function(){addPending();}}>加入</button>
+      </div>
+
+      {/* 隨機抽籤 */}
+      {sortedPending.length>1&&<div style={{display:"flex",gap:8,marginBottom:12}}>
+        <button onClick={function(){
+          var pool=sortedPending;
+          var pick=pool[Math.floor(Math.random()*pool.length)];
+          setRandomPick(pick.id);initAudio();playSound("tick");
+          setTimeout(function(){setRandomPick(null);},8000);
+        }} style={{...S.btn,flex:1,background:"linear-gradient(135deg,"+P.reward+"20,"+P.orange+"15)",color:P.orange,border:"1.5px solid "+P.orange+"30",padding:"10px",fontSize:13,fontWeight:700,borderRadius:12}}>🎲 幫我選一個冒險</button>
+      </div>}
+
+      {(data.sensoryLoad||3)>=7&&sortedPending.length>0&&<div style={{fontSize:11,color:P.danger,marginBottom:8,padding:"6px 10px",background:P.danger+"08",borderRadius:8}}>⚡ 感官過載模式：建議選低耗能的冒險</div>}
+
+      {/* 小確幸彈窗 */}
+      {miniQuest&&<div style={{marginBottom:12,padding:"16px",background:"linear-gradient(135deg,#e8f2ec,"+P.warmGlow+")",borderRadius:14,border:"1.5px solid "+P.green+"40",animation:"popIn .3s ease-out",textAlign:"center"}}>
+        <div style={{fontSize:11,color:P.sub,marginBottom:6}}>🏃 不想做沒關係！來個小確幸支線任務：</div>
+        <div style={{fontSize:28,marginBottom:4}}>{miniQuest.emoji}</div>
+        <div style={{fontSize:16,fontWeight:700,color:P.green,marginBottom:12}}>{miniQuest.text}</div>
+        <div style={{display:"flex",gap:8,justifyContent:"center"}}>
+          <button onClick={function(){
+            initAudio();playSound("complete");
+            var today=todayStr(),hist=Object.assign({},data.completedHistory);hist[today]=(hist[today]||0)+1;
+            var newCT=data.completedToday.concat([{text:miniQuest.emoji+" "+miniQuest.text,time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})}]);
+            upd({completedToday:newCT,completedHistory:hist,totalCompleted:(data.totalCompleted||0)+1,lastCompletedDate:today});
+            setMiniQuest(null);setShowBurst(true);setTimeout(function(){setShowBurst(false);},800);
+          }} style={{...S.btn,background:P.green,color:"#fff",padding:"10px 20px",fontSize:14,fontWeight:700,borderRadius:20}}>做完了 ✓</button>
+          <button onClick={function(){setMiniQuest(null);}} style={{...S.btn,background:P.tag,color:P.sub,padding:"10px 16px",fontSize:13,borderRadius:20}}>算了</button>
+        </div>
+      </div>}
+
+      {sortedPending.map(function(item,i){
+        var isPicked=randomPick===item.id;
+        return <div key={item.id} style={{display:"flex",alignItems:"center",gap:8,padding:"10px 0",borderTop:i>0?"1px solid "+P.border:"none",flexWrap:"wrap",background:isPicked?P.reward+"15":"transparent",borderRadius:isPicked?12:0,margin:isPicked?"0 -8px":"0",padding:isPicked?"10px 8px":"10px 0",transition:"all .3s ease",animation:isPicked?"popIn .3s ease-out":"none"}}>
+        <PriBadge value={item.priority} onChange={function(v){upd({pendingItems:data.pendingItems.map(function(p){return p.id===item.id?Object.assign({},p,{priority:v}):p;})});}} />
+        <span style={{flex:1,fontSize:isPicked?15:14,fontWeight:isPicked?700:400,color:isPicked?P.accent:P.text,lineHeight:1.3,wordBreak:"break-word",minWidth:60}}>{item.text}</span>
+        {isPicked&&<span style={{fontSize:11,color:P.reward,fontWeight:700,flexBasis:"100%",textAlign:"center",marginTop:4}}>🎯 就決定是你了！</span>}
+        <div style={{display:"flex",gap:5,flexShrink:0}}>
+          <button onClick={function(){var q=MINI_QUESTS[Math.floor(Math.random()*MINI_QUESTS.length)];setMiniQuest(q);initAudio();playSound("tick");}} style={{...S.btn,background:P.tag,color:P.sub,padding:"6px 8px",fontSize:11,borderRadius:20}} title="不想做？換個支線任務">🏃</button>
+          <button onClick={function(){initAudio();setActiveWarmup({task:item.text});}} style={{...S.btn,background:P.warmGlow,color:P.orange,padding:"6px 10px",fontSize:12,borderRadius:20,border:"1px solid "+P.orange+"30"}}>⏱️</button>
+          <button style={{...S.btn,background:P.green,color:"#fff",padding:"6px 14px",fontSize:13,fontWeight:600,borderRadius:20}} onClick={function(){completePending(item.id);if(randomPick===item.id)setRandomPick(null);}}>✓</button>
+        </div>
+      </div>;})}
+      {!sortedPending.length&&<div style={{textAlign:"center",padding:"20px 0",color:P.sub,fontSize:14}}>{completedCount>0?"今天已完成 "+completedCount+" 件！ 🌟":"還沒有冒險選項，加一個吧"}</div>}
+      {sortedPending.length>0&&<div style={{marginTop:12,paddingTop:12,borderTop:"1px solid "+P.border}}>
+        <button onClick={forgiveItems} style={{...S.btn,width:"100%",background:tone==="toxic"?"linear-gradient(135deg,#ede8f5,"+P.warmGlow+")":tone==="drill"?"linear-gradient(135deg,#fbe9e2,"+P.warmGlow+")":"linear-gradient(135deg,"+P.sakuraLight+","+P.warmGlow+")",color:tone==="toxic"?"#6a5a8a":tone==="drill"?P.danger:P.sakura,border:"1.5px solid "+(tone==="toxic"?"#6a5a8a40":tone==="drill"?P.danger+"40":P.sakura),padding:"12px",fontSize:14,fontWeight:600,borderRadius:14}}>{TONE_TEXT.forgiveBtn[tone]}</button>
+      </div>}
+    </div>
+  </div>
+
+  {/* 今日已完成 */}
+  {(data.completedToday||[]).length>0&&<div style={S.sec}><div style={S.sH}><span style={S.sT}>✅ 今日已完成</span><div style={{display:"flex",alignItems:"center",gap:8}}><span style={{fontSize:13,color:P.green,fontWeight:700}}>{data.completedToday.length} 件</span>{confirmClear?<div style={{display:"flex",gap:4}}><button onClick={function(){upd({completedToday:[]});setConfirmClear(false);}} style={{...S.btn,background:P.danger,color:"#fff",padding:"3px 10px",fontSize:11,borderRadius:8}}>確定</button><button onClick={function(){setConfirmClear(false);}} style={{...S.btn,background:P.tag,color:P.sub,padding:"3px 10px",fontSize:11,borderRadius:8}}>取消</button></div>:<button onClick={function(){setConfirmClear(true);}} style={{...S.btn,background:"#fbe9e2",color:P.danger,padding:"3px 8px",fontSize:11,borderRadius:8}}>清除</button>}</div></div>
+    <div style={S.sB}>{data.completedToday.map(function(c,i){return <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderTop:i>0?"1px solid "+P.border:"none",opacity:.75}}><span style={{color:P.green}}>✓</span><span style={{flex:1,fontSize:14,textDecoration:"line-through",color:P.sub}}>{c.text}</span><span style={{fontSize:12,color:P.sub}}>{c.time}</span></div>;})}</div>
+  </div>}
+
+  {/* 晚間回顧按鈕 */}
+  {now.getHours()>=20&&<div style={{margin:"16px 14px 0"}}>
+    <button onClick={function(){setShowEveningReview(true);}} style={{...S.btn,width:"100%",background:"linear-gradient(135deg,#2e2418,#5a4a3a)",color:"#e0d6c8",padding:"16px",fontSize:15,fontWeight:700,borderRadius:14,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
+      🌙 晚間回顧{data.eveningReviewDone?" ✓":""}
+    </button>
+  </div>}
+</div>}
+
+{/* ========== 專注 ========== */}
+{tab==="focus"&&<div>
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>🧑‍💻 虛擬共事</span></div>
+    <div style={S.sB}>
+      <div style={{color:P.sub,fontSize:13,marginBottom:12}}>模擬有人陪你一起做的感覺。</div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>{[15,25,45,60].map(function(m){return <button key={m} onClick={function(){upd({bodyDoubleMinutes:m});}} style={{...S.btn,padding:"8px 18px",fontSize:14,background:data.bodyDoubleMinutes===m?P.accent:P.card,color:data.bodyDoubleMinutes===m?"#fff":P.text,border:"1px solid "+(data.bodyDoubleMinutes===m?P.accent:P.border),fontWeight:600}}>{m} 分鐘</button>;})}</div>
+      <button onClick={function(){initAudio();setActiveBodyD(data.bodyDoubleMinutes);}} style={{...S.btn,background:P.accent,color:"#fff",width:"100%",padding:"14px",fontSize:16,fontWeight:700,borderRadius:14}}>🚀 開始共事</button>
+    </div>
+  </div>
+
+  {!editingFocus&&<div style={S.sec}>
+    <div style={S.sH}><span style={S.sT}>⏳ 步驟拆解定時器</span><button onClick={function(){var nf={id:"f_"+genId(),icon:"⏳",title:"",desc:"",energyLevel:2,steps:[]};setEditingFocus(nf.id);setFocusDraft(nf);}} style={{background:"transparent",border:"none",color:P.sub,fontSize:14,fontWeight:700,cursor:"pointer"}}>＋ 新增</button></div>
+    <div style={S.sB}>
+      <div style={{marginBottom:16}}><EnergyPicker value={data.todayEnergy} onChange={function(v){upd({todayEnergy:v});}} /></div>
+      <div style={{display:"flex",flexDirection:"column",gap:12}}>
+        {data.focusTemplates.map(function(tpl){
+          var isR=(tpl.energyLevel||2)<=data.todayEnergy;
+          return <div key={tpl.id} style={{display:"flex",gap:10,alignItems:"stretch",opacity:isR?1:.5}}>
+            <div style={{flex:1,border:"2px solid "+(isR?P.accent+"40":P.border),borderRadius:14,padding:16,display:"flex",gap:14,background:P.card}}>
+              <div style={{fontSize:32,display:"flex",alignItems:"center"}}>{tpl.icon}</div>
+              <div><div style={{fontWeight:700,fontSize:16,marginBottom:4,color:P.accent}}>{tpl.title} <span style={{fontSize:11,background:P.tag,padding:"2px 8px",borderRadius:10,color:P.sub}}>{(ENERGY.find(function(e){return e.value===(tpl.energyLevel||2);})||{}).emoji}</span></div><div style={{color:P.sub,fontSize:13,lineHeight:1.4}}>{tpl.desc}</div></div>
+            </div>
+            <div style={{display:"flex",flexDirection:"column",gap:6,width:48}}>
+              <button onClick={function(){startFocus(tpl);}} style={{flex:1.5,background:isR?P.accent:P.tag,color:isR?"white":P.sub,border:"none",borderRadius:10,fontSize:20,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>▶</button>
+              <div style={{display:"flex",gap:4,flex:1}}>
+                <button onClick={function(){setEditingFocus(tpl.id);setFocusDraft(JSON.parse(JSON.stringify(tpl)));}} style={{flex:1,background:P.tag,border:"none",borderRadius:8,fontSize:12,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>✏️</button>
+                <button onClick={function(){upd({focusTemplates:data.focusTemplates.filter(function(t){return t.id!==tpl.id;})});}} style={{flex:1,background:"#fbe9e2",border:"none",borderRadius:8,fontSize:12,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>✕</button>
+              </div>
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>
+  </div>}
+
+  {editingFocus&&focusDraft&&<div style={S.sec}>
+    <div style={{...S.sH,borderBottom:"none"}}><span style={S.sT}>編輯模板</span><span style={{fontSize:13,color:P.sub}}>總計：{fmtTime(((focusDraft&&focusDraft.steps)||[]).reduce(function(s,x){return s+(parseInt(x.duration)||0);},0))}</span></div>
+    <div style={S.sB}>
+      <div style={{display:"flex",gap:8,marginBottom:12}}>
+        <input value={focusDraft.icon} onChange={function(e){setFocusDraft(Object.assign({},focusDraft,{icon:e.target.value}));}} style={{...S.inp,width:56,height:46,padding:0,textAlign:"center",fontSize:22,background:P.tag}} maxLength="2" />
+        <input placeholder="模板名稱" value={focusDraft.title} onChange={function(e){setFocusDraft(Object.assign({},focusDraft,{title:e.target.value}));}} style={{...S.inp,flex:1,fontWeight:700,background:P.tag}} />
+      </div>
+      <input placeholder="描述" value={focusDraft.desc} onChange={function(e){setFocusDraft(Object.assign({},focusDraft,{desc:e.target.value}));}} style={{...S.inp,marginBottom:12,background:P.tag,fontSize:14}} />
+      <div style={{marginBottom:16}}><div style={{fontSize:12,color:P.sub,marginBottom:6}}>能量等級</div><div style={{display:"flex",gap:6}}>{ENERGY.map(function(lv){return <button key={lv.value} onClick={function(){setFocusDraft(Object.assign({},focusDraft,{energyLevel:lv.value}));}} style={{...S.btn,padding:"6px 14px",fontSize:13,background:focusDraft.energyLevel===lv.value?lv.color:P.tag,color:focusDraft.energyLevel===lv.value?"#fff":P.sub,borderRadius:20}}>{lv.emoji} {lv.label}</button>;})}</div></div>
+      <div style={{fontSize:13,color:P.sub,fontWeight:700,marginBottom:10}}>步驟</div>
+      {focusDraft.steps.map(function(step,idx){return <div key={step.id} style={{display:"flex",alignItems:"center",gap:8,background:P.tag,padding:"10px 12px",borderRadius:12,marginBottom:8,flexWrap:"wrap"}}>
+        <input placeholder="步驟名稱" value={step.text} onChange={function(e){var steps=focusDraft.steps.slice();steps[idx]=Object.assign({},steps[idx],{text:e.target.value});setFocusDraft(Object.assign({},focusDraft,{steps:steps}));}} style={{...S.inp,flex:1,minWidth:120,padding:"8px 10px",background:P.card}} />
+        <div style={{display:"flex",alignItems:"center",background:P.card,borderRadius:8,border:"1px solid "+P.border,padding:"2px 8px"}}>
+          <input type="number" value={Math.floor(step.duration/60)} onChange={function(e){var steps=focusDraft.steps.slice();var v=parseInt(e.target.value)||0;if(v<0)v=0;steps[idx]=Object.assign({},steps[idx],{duration:v*60+steps[idx].duration%60});setFocusDraft(Object.assign({},focusDraft,{steps:steps}));}} style={{width:30,border:"none",background:"transparent",textAlign:"center",fontSize:15,outline:"none",padding:"6px 0",color:P.text}} min="0" /><span style={{fontSize:13,color:P.sub}}>分</span>
+          <input type="number" value={step.duration%60} onChange={function(e){var steps=focusDraft.steps.slice();var v=parseInt(e.target.value)||0;if(v<0)v=0;if(v>59)v=59;steps[idx]=Object.assign({},steps[idx],{duration:Math.floor(steps[idx].duration/60)*60+v});setFocusDraft(Object.assign({},focusDraft,{steps:steps}));}} style={{width:30,border:"none",background:"transparent",textAlign:"center",fontSize:15,outline:"none",padding:"6px 0",color:P.text}} min="0" max="59" /><span style={{fontSize:13,color:P.sub}}>秒</span>
+        </div>
+        <button onClick={function(){var steps=focusDraft.steps.slice();steps.splice(idx,1);setFocusDraft(Object.assign({},focusDraft,{steps:steps}));}} style={{background:"transparent",border:"none",color:P.danger,fontSize:16,cursor:"pointer"}}>✕</button>
+      </div>;})}
+      <button onClick={function(){setFocusDraft(Object.assign({},focusDraft,{steps:focusDraft.steps.concat([{id:"s_"+genId(),text:"",duration:0}])}));}} style={{width:"100%",border:"1.5px dashed "+P.sub,background:"transparent",padding:"12px",borderRadius:12,color:P.sub,fontSize:14,cursor:"pointer",fontWeight:700}}>＋ 新增步驟</button>
+      <div style={{display:"flex",gap:12,marginTop:20}}>
+        <button onClick={function(){if(!focusDraft.title.trim())return;var arr=data.focusTemplates.slice();var idx=arr.findIndex(function(t){return t.id===focusDraft.id;});if(idx>=0)arr[idx]=focusDraft;else arr.push(focusDraft);upd({focusTemplates:arr});setEditingFocus(null);setFocusDraft(null);}} style={{...S.btn,flex:1,background:P.accent,color:"#fff",fontWeight:700,padding:"12px"}}>儲存</button>
+        <button onClick={function(){setEditingFocus(null);setFocusDraft(null);}} style={{...S.btn,flex:1,background:P.tag,color:P.accent,padding:"12px"}}>取消</button>
+      </div>
+    </div>
+  </div>}
+</div>}
+
+{/* ========== 自我照顧 ========== */}
+{tab==="selfcare"&&<div>
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>🫁 呼吸練習</span></div>
+    <div style={S.sB}>{BREATHS.map(function(bp){return <button key={bp.id} onClick={function(){initAudio();setActiveBreath(bp);}} style={{display:"flex",alignItems:"center",gap:14,padding:"14px 16px",width:"100%",marginBottom:8,background:P.card,border:"1.5px solid "+P.green+"30",borderRadius:14,cursor:"pointer",textAlign:"left",fontFamily:"inherit"}}>
+      <div style={{width:44,height:44,borderRadius:"50%",background:P.green+"15",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,flexShrink:0}}>🧘</div>
+      <div style={{flex:1}}><div style={{fontWeight:700,fontSize:15,color:P.text,marginBottom:2}}>{bp.name}</div><div style={{fontSize:12,color:P.sub}}>{bp.desc}</div></div>
+      <div style={{fontSize:12,color:P.green,fontWeight:600}}>{bp.cycles} 輪</div>
+    </button>;})}</div>
+  </div>
+
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>🌈 多巴胺菜單</span></div>
+    <div style={S.sB}>
+      <div style={{color:P.sub,fontSize:13,marginBottom:14,lineHeight:1.5}}>低能量時，選一個健康的快樂來做。</div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:12}}>
+        {DOPAMINE.map(function(item,i){return <button key={i} style={{...S.btn,background:P.warmGlow,color:P.text,border:"1px solid "+P.border,padding:"10px 14px",fontSize:13,borderRadius:12,display:"flex",alignItems:"center",gap:6}}><span style={{fontSize:18}}>{item.emoji}</span><div style={{textAlign:"left"}}><div>{item.label}</div><div style={{fontSize:11,color:P.sub}}>{item.min} 分鐘</div></div></button>;})}
+      </div>
+      <button onClick={function(){var r=DOPAMINE[Math.floor(Math.random()*DOPAMINE.length)];setNudgeText("試試看："+r.emoji+" "+r.label+"（"+r.min+" 分鐘）");setTimeout(function(){setNudgeText(null);},6000);}} style={{...S.btn,width:"100%",background:P.orange+"20",color:P.orange,padding:"14px",fontSize:14,fontWeight:700,borderRadius:14,border:"1px solid "+P.orange+"30"}}>🎲 隨機來一個！</button>
+    </div>
+  </div>
+
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>📝 心情記錄</span><button onClick={function(){setShowMoodForm(!showMoodForm);}} style={{...S.btn,background:showMoodForm?P.tag:P.accent,color:showMoodForm?P.accent:"#fff",padding:"6px 14px",fontSize:13}}>{showMoodForm?"取消":"＋ 記錄"}</button></div>
+    <div style={S.sB}>
+      {showMoodForm&&<div style={{background:P.tag,borderRadius:12,padding:14,marginBottom:16}}>
+        <div style={{fontSize:13,color:P.sub,marginBottom:8}}>現在感覺如何？</div>
+        <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap"}}>
+          {["😊","😌","😐","😤","😢","😴","🥳","😰"].map(function(em){return <button key={em} onClick={function(){setMoodEmoji(em);}} style={{...S.btn,padding:"8px 12px",fontSize:22,background:moodEmoji===em?P.accent:P.card,borderRadius:12,border:"2px solid "+(moodEmoji===em?P.accent:"transparent")}}>{em}</button>;})}
+        </div>
+        <textarea style={{...S.inp,height:60,resize:"none",marginBottom:10}} placeholder="想說什麼？（選填）" value={moodNote} onChange={function(e){setMoodNote(e.target.value);}} />
+        <button onClick={saveMood} style={{...S.btn,background:P.accent,color:"#fff",width:"100%",fontWeight:700}}>儲存</button>
+      </div>}
+      {data.moodLog.slice(-5).reverse().map(function(entry,i){return <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 0",borderTop:i>0?"1px solid "+P.border:"none"}}><span style={{fontSize:24}}>{entry.mood}</span><div style={{flex:1}}>{entry.note&&<div style={{fontSize:13,color:P.text}}>{entry.note}</div>}<div style={{fontSize:11,color:P.sub}}>{entry.date} {entry.time}</div></div></div>;})}
+      {!data.moodLog.length&&!showMoodForm&&<div style={{textAlign:"center",padding:"16px 0",color:P.sub,fontSize:13}}>還沒有記錄</div>}
+    </div>
+  </div>
+
+  {/* 亮點紀錄本 */}
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>✨ 亮點紀錄本</span><span style={{fontSize:12,color:P.sub}}>{(data.highlights||[]).length} 則</span></div>
+    <div style={S.sB}>
+      <div style={{fontSize:13,color:P.sub,marginBottom:12,lineHeight:1.5}}>記錄那些「我做到了！」的瞬間。當自我懷疑時，打開來看這些硬事實。</div>
+      <div style={{display:"flex",gap:6,marginBottom:8,flexWrap:"wrap"}}>
+        {[["💡","創意"],["🎯","精準"],["💪","突破"],["🌟","驕傲"],["🧠","洞察"],["❤️","溫暖"]].map(function(t){
+          return <button key={t[0]} onClick={function(){setHighlightTag(t[0]);}} style={{...S.btn,padding:"6px 12px",fontSize:13,background:highlightTag===t[0]?P.reward+"20":P.card,color:highlightTag===t[0]?P.reward:P.sub,border:"1.5px solid "+(highlightTag===t[0]?P.reward:P.border),borderRadius:20,fontWeight:highlightTag===t[0]?700:400}}>{t[0]} {t[1]}</button>;
+        })}
+      </div>
+      <div style={{display:"flex",gap:8,marginBottom:16}}>
+        <input style={{...S.inp,flex:1}} placeholder="今天有什麼值得記住的？" value={highlightText} onChange={function(e){setHighlightText(e.target.value);}} onKeyDown={function(e){if(e.key==="Enter"&&highlightText.trim()){upd({highlights:(data.highlights||[]).concat([{id:genId(),text:highlightText.trim(),tag:highlightTag,date:todayStr(),time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})}])});setHighlightText("");}}} />
+        <button onClick={function(){if(!highlightText.trim())return;upd({highlights:(data.highlights||[]).concat([{id:genId(),text:highlightText.trim(),tag:highlightTag,date:todayStr(),time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})}])});setHighlightText("");}} style={{...S.btn,background:P.reward,color:"#fff",padding:"10px 16px",fontWeight:700}}>記錄</button>
+      </div>
+      {(data.highlights||[]).length>0?<div>
+        {(data.highlights||[]).slice(-10).reverse().map(function(h,i){
+          return <div key={h.id} style={{display:"flex",alignItems:"flex-start",gap:10,padding:"10px 0",borderTop:i>0?"1px solid "+P.border:"none"}}>
+            <span style={{fontSize:20,flexShrink:0,marginTop:2}}>{h.tag}</span>
+            <div style={{flex:1}}>
+              <div style={{fontSize:14,color:P.text,lineHeight:1.4}}>{h.text}</div>
+              <div style={{fontSize:11,color:P.sub,marginTop:2}}>{h.date} {h.time}</div>
+            </div>
+            <button onClick={function(){upd({highlights:data.highlights.filter(function(x){return x.id!==h.id;})});}} style={{background:"transparent",border:"none",color:P.sub+"60",fontSize:11,cursor:"pointer",flexShrink:0,padding:"4px"}}>✕</button>
+          </div>;
+        })}
+        {(data.highlights||[]).length>10&&<div style={{textAlign:"center",fontSize:12,color:P.sub,marginTop:8}}>顯示最近 10 則，共 {data.highlights.length} 則</div>}
+      </div>:<div style={{textAlign:"center",padding:"20px 0"}}>
+        <div style={{fontSize:32,marginBottom:8}}>📖</div>
+        <div style={{fontSize:13,color:P.sub}}>還沒有紀錄。每一個小亮點都值得被記住。</div>
+      </div>}
+    </div>
+  </div>
+
+  {/* 衝動購買冷靜期 */}
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>🛍️ 等一下再買</span><button onClick={function(){setShowImpulseForm(!showImpulseForm);}} style={{...S.btn,background:showImpulseForm?P.tag:P.accent,color:showImpulseForm?P.accent:"#fff",padding:"6px 14px",fontSize:13}}>{showImpulseForm?"取消":"＋ 想買"}</button></div>
+    <div style={S.sB}>
+      <div style={{fontSize:13,color:P.sub,marginBottom:12,lineHeight:1.5}}>衝動想買東西？先放在這裡冷靜 24 小時。時間到了再決定，很多慾望會自己消失的。</div>
+      {showImpulseForm&&<div style={{background:P.tag,borderRadius:12,padding:14,marginBottom:16}}>
+        <input style={{...S.inp,marginBottom:8}} placeholder="想買什麼？" value={impulseText} onChange={function(e){setImpulseText(e.target.value);}} onKeyDown={function(e){if(e.key==="Enter"&&impulseText.trim()){var item={id:genId(),text:impulseText.trim(),amount:impulseAmount.trim(),addedAt:Date.now(),status:"waiting"};upd({impulseList:(data.impulseList||[]).concat([item])});setImpulseText("");setImpulseAmount("");setShowImpulseForm(false);}}} />
+        <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:10}}>
+          <span style={{fontSize:13,color:P.sub,flexShrink:0}}>$</span>
+          <input style={{...S.inp,flex:1,margin:0}} placeholder="大約多少錢？（選填）" type="number" inputMode="numeric" value={impulseAmount} onChange={function(e){setImpulseAmount(e.target.value);}} />
+          <span style={{fontSize:13,color:P.sub,flexShrink:0}}>元</span>
+        </div>
+        <button onClick={function(){if(!impulseText.trim())return;var item={id:genId(),text:impulseText.trim(),amount:impulseAmount.trim(),addedAt:Date.now(),status:"waiting"};upd({impulseList:(data.impulseList||[]).concat([item])});setImpulseText("");setImpulseAmount("");setShowImpulseForm(false);}} style={{...S.btn,background:impulseText.trim()?P.accent:"#c8bfb5",color:"#fff",width:"100%",fontWeight:700,padding:"12px",fontSize:14,borderRadius:12}}>🧊 放入冷靜區</button>
+      </div>}
+      {(function(){
+        var list = (data.impulseList||[]).filter(function(x){return x.status==="waiting";});
+        var decided = (data.impulseList||[]).filter(function(x){return x.status!=="waiting";});
+        var savedTotal = decided.filter(function(x){return x.status==="passed";}).reduce(function(s,x){var n=parseFloat(x.amount);return s+(isNaN(n)?0:n);},0);
+        var passedCount = decided.filter(function(x){return x.status==="passed";}).length;
+        if(!list.length&&!decided.length) return <div style={{textAlign:"center",padding:"20px 0"}}>
+          <div style={{fontSize:32,marginBottom:8}}>🧊</div>
+          <div style={{fontSize:13,color:P.sub}}>目前沒有衝動購物。很棒！</div>
+        </div>;
+
+        function renderItem(item) {
+          var nowMs = now.getTime();
+          var elapsed = nowMs - item.addedAt;
+          var cooldownMs = 24*60*60*1000;
+          var ready = elapsed >= cooldownMs;
+          var totalMins = Math.max(0, Math.ceil((cooldownMs - elapsed)/60000));
+          var hoursLeft = Math.floor(totalMins/60);
+          var minsLeft = totalMins%60;
+          var timeLabel = hoursLeft > 0 ? (hoursLeft+"h "+minsLeft+"m") : (minsLeft+" 分鐘");
+          var progress = Math.min(1, elapsed/cooldownMs);
+          return <div key={item.id} style={{padding:"14px",marginBottom:8,background:ready?(P.green+"08"):P.card,border:"1.5px solid "+(ready?P.green+"40":P.border),borderRadius:14}}>
+            <div style={{display:"flex",alignItems:"flex-start",gap:10,marginBottom:ready?10:6}}>
+              <span style={{fontSize:20,marginTop:2}}>{ready?"🔔":"🧊"}</span>
+              <div style={{flex:1}}>
+                <div style={{fontSize:14,fontWeight:600,color:P.text}}>{item.text}</div>
+                {item.amount&&<div style={{fontSize:12,color:P.orange,marginTop:3}}>{"💰 $"+Number(item.amount).toLocaleString()+" 元"}</div>}
+              </div>
+              <button onClick={function(){var id=item.id;if(ready){upd({impulseList:(data.impulseList||[]).filter(function(x){return x.id!==id;})});}else{upd({impulseList:(data.impulseList||[]).filter(function(x){return x.id!==id;})});}}} style={{background:"transparent",border:"none",color:P.sub+"80",fontSize:13,cursor:"pointer",padding:"4px 6px",lineHeight:1}}>✕</button>
+            </div>
+            {!ready&&<div>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <div style={{flex:1,height:6,background:P.border,borderRadius:3,overflow:"hidden"}}>
+                  <div style={{height:"100%",background:"linear-gradient(90deg,"+P.accent+","+P.green+")",borderRadius:3,width:(progress*100)+"%",transition:"width 0.5s"}}></div>
+                </div>
+                <div style={{fontSize:11,color:P.sub,flexShrink:0,minWidth:60,textAlign:"right"}}>{timeLabel}</div>
+              </div>
+            </div>}
+            {ready&&<div>
+              <div style={{fontSize:12,color:P.green,marginBottom:10,fontWeight:600}}>⏰ 24 小時到了！還想要嗎？</div>
+              <div style={{display:"flex",gap:8}}>
+                <button onClick={function(){var id=item.id;upd({impulseList:(data.impulseList||[]).map(function(x){return x.id===id?Object.assign({},x,{status:"passed",decidedAt:Date.now()}):x;})});}} style={{...S.btn,flex:1,background:P.green+"15",color:P.green,padding:"11px",fontSize:13,fontWeight:700,border:"1.5px solid "+P.green+"30",borderRadius:12}}>🎉 不想要了！</button>
+                <button onClick={function(){var id=item.id;upd({impulseList:(data.impulseList||[]).map(function(x){return x.id===id?Object.assign({},x,{status:"bought",decidedAt:Date.now()}):x;})});}} style={{...S.btn,flex:1,background:P.card,color:P.sub,padding:"11px",fontSize:13,fontWeight:600,border:"1.5px solid "+P.border,borderRadius:12}}>還是想買</button>
+              </div>
+            </div>}
+          </div>;
+        }
+
+        return <div>
+          {list.map(renderItem)}
+          {savedTotal>0&&<div style={{marginTop:6,marginBottom:8,padding:"14px 16px",background:"linear-gradient(135deg,"+P.green+"12,"+P.reward+"10)",border:"1.5px solid "+P.green+"25",borderRadius:14,textAlign:"center"}}>
+            <div style={{fontSize:22,marginBottom:4}}>🏆</div>
+            <div style={{fontSize:15,color:P.green,fontWeight:700}}>{"已經省下 $"+savedTotal.toLocaleString()+" 元"}</div>
+            <div style={{fontSize:12,color:P.sub,marginTop:4}}>{"成功抵擋 "+passedCount+" 次衝動，冷靜真的有效！"}</div>
+          </div>}
+          {decided.length>0&&<div style={{marginTop:8}}>
+            <div style={{fontSize:12,color:P.sub,marginBottom:8,fontWeight:600}}>過去的決定</div>
+            {decided.slice(-5).reverse().map(function(item){
+              var icon = item.status==="passed"?"✅":"🛒";
+              var label = item.status==="passed"?"沒買":"買了";
+              return <div key={item.id} style={{display:"flex",alignItems:"center",gap:8,padding:"9px 0",borderTop:"1px solid "+P.border+"50",fontSize:13}}>
+                <span style={{fontSize:14}}>{icon}</span>
+                <span style={{fontSize:12,color:item.status==="passed"?P.green:P.orange,fontWeight:600,flexShrink:0}}>{label}</span>
+                <span style={{color:P.text,flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.text}</span>
+                {item.amount&&<span style={{color:P.sub,fontSize:12,flexShrink:0}}>{"$"+item.amount}</span>}
+                <button onClick={function(){var id=item.id;upd({impulseList:(data.impulseList||[]).filter(function(x){return x.id!==id;})});}} style={{background:"transparent",border:"none",color:P.sub+"50",fontSize:11,cursor:"pointer",padding:"4px",flexShrink:0}}>✕</button>
+              </div>;
+            })}
+            {decided.length>5&&<div style={{textAlign:"center",fontSize:11,color:P.sub,marginTop:6}}>{"顯示最近 5 筆，共 "+decided.length+" 筆"}</div>}
+          </div>}
+        </div>;
+      })()}
+    </div>
+  </div>
+</div>}
+{tab==="routines"&&<div style={S.sec}>
+  <div style={S.sH}><span style={S.sT}>🔁 例行事項</span><button onClick={function(){setShowRoutineForm(!showRoutineForm);setEditingId(null);}} style={{...S.btn,background:showRoutineForm?P.tag:P.accent,color:showRoutineForm?P.accent:"#fff",padding:"6px 14px",fontSize:13}}>{showRoutineForm?"取消":"＋ 自訂"}</button></div>
+  <div style={S.sB}>
+    {showRoutineForm&&<div style={{background:P.tag,borderRadius:12,padding:14,marginBottom:18}}>
+      <RoutineFields draft={newRoutine} setDraft={setNewRoutine} />
+      <button onClick={function(){if(!newRoutine.label.trim())return;upd({routines:data.routines.concat([Object.assign({id:"c_"+genId(),lastDone:null},newRoutine)])});setNewRoutine({label:"",icon:"⭐",period:"weekly",weekdays:["週一"],monthdays:[],month:null});setShowRoutineForm(false);}} style={{...S.btn,background:newRoutine.label.trim()?P.accent:"#c8bfb5",color:"#fff",width:"100%",marginTop:4}}>確認新增</button>
+    </div>}
+
+    {(function(){
+      var tR=getRoutinesToday(data.routines); if(!tR.length)return null;
+      return <div style={{marginBottom:20}}>
+        <div style={{fontSize:12,color:P.green,fontWeight:700,marginBottom:10}}>● 今日應做</div>
+        {tR.map(function(r){
+          var inP=data.pendingItems.some(function(p){return p.fromRoutine===r.id||p.text===r.label;});
+          var done=(data.completedToday||[]).some(function(c){return c.text===r.label;});
+          return <button key={r.id} onClick={function(){if(!inP&&!done)addPending(r.label,"medium");}} style={{...S.btn,width:"100%",display:"flex",alignItems:"center",gap:10,padding:"12px 16px",fontSize:14,justifyContent:"flex-start",textAlign:"left",marginBottom:8,background:done?P.green:inP?P.tag:P.card,color:done?"#fff":P.text,border:"1px solid "+(done?P.green:inP?P.accent:P.border),opacity:done?0.7:1}}>
+            <span style={{fontSize:20}}>{r.icon}</span><div><div style={{fontWeight:600}}>{r.label}</div></div>
+            {done&&<span style={{marginLeft:"auto"}}>✓</span>}{inP&&!done&&<span style={{marginLeft:"auto",fontSize:12,color:P.accent}}>已排入</span>}
+          </button>;
+        })}
+      </div>;
+    })()}
+
+    {["daily","weekly","monthly","yearly"].map(function(period){
+      var items=data.routines.filter(function(r){return r.period===period;});
+      if(!items.length)return null;
+      return <div key={period} style={{marginBottom:20}}>
+        <div style={{fontSize:12,color:P.sub,fontWeight:700,marginBottom:10}}>{PERIOD_LABEL[period]}</div>
+        {items.map(function(r){
+          if(editingId===r.id) return <div key={r.id} style={{background:P.tag,borderRadius:12,padding:12,marginBottom:8}}>
+            <RoutineFields draft={editDraft} setDraft={setEditDraft} />
+            <div style={{...S.row,gap:8,marginTop:8}}>
+              <button onClick={function(){if(!editDraft.label.trim())return;upd({routines:data.routines.map(function(x){return x.id===r.id?Object.assign({},x,editDraft):x;})});setEditingId(null);}} style={{...S.btn,background:P.accent,color:"#fff",flex:1}}>儲存</button>
+              <button onClick={function(){setEditingId(null);}} style={{...S.btn,background:P.tag,color:P.accent,flex:1}}>取消</button>
+            </div>
+          </div>;
+          return <div key={r.id} style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
+            <div style={{flex:1,display:"flex",alignItems:"center",gap:10,padding:"10px 14px",background:P.card,border:"1px solid "+P.border,borderRadius:12}}>
+              <span style={{fontSize:20}}>{r.icon}</span><div><div style={{fontSize:14,fontWeight:600}}>{r.label}</div><div style={{fontSize:11,color:P.sub,marginTop:2}}>{scheduleHint(r)}</div></div>
+            </div>
+            <button onClick={function(){setEditingId(r.id);setEditDraft({label:r.label,icon:r.icon,period:r.period,weekdays:r.weekdays||[],monthdays:r.monthdays||[],month:r.month||null});}} style={{...S.btn,background:P.tag,color:P.accent,padding:"8px 11px",fontSize:13}}>✏️</button>
+            <button onClick={function(){upd({routines:data.routines.filter(function(x){return x.id!==r.id;})});}} style={{...S.btn,background:"#fbe9e2",color:P.danger,padding:"8px 11px",fontSize:13}}>✕</button>
+          </div>;
+        })}
+      </div>;
+    })}
+  </div>
+</div>}
+
+{/* ========== 提醒 ========== */}
+{tab==="alarms"&&<div style={S.sec}>
+  <div style={S.sH}><span style={S.sT}>⏰ 提醒設定</span></div>
+  <div style={S.sB}>
+    <div style={{background:P.tag,borderRadius:10,padding:"10px 14px",fontSize:13,color:P.sub,marginBottom:16}}>⚠️ 需要瀏覽器通知權限，且頁面保持開啟。</div>
+    <div style={{...S.row,marginBottom:8,flexWrap:"wrap",gap:8}}>
+      <input style={{...S.inp,flex:2,minWidth:120}} placeholder="提醒名稱" value={newAlarm.label} onChange={function(e){setNewAlarm(Object.assign({},newAlarm,{label:e.target.value}));}} />
+      <select style={{...S.inp,flex:1,minWidth:100}} value={newAlarm.type} onChange={function(e){setNewAlarm(Object.assign({},newAlarm,{type:e.target.value}));}}><option value="fixed">單次</option><option value="interval">間隔</option></select>
+    </div>
+    {newAlarm.type==="fixed"?<div style={{...S.row,gap:8}}><input type="time" style={{...S.inp,flex:1}} value={newAlarm.time} onChange={function(e){setNewAlarm(Object.assign({},newAlarm,{time:e.target.value}));}} /><button style={{...S.btn,background:P.accent,color:"#fff"}} onClick={addAlarmFn}>+ 新增</button></div>
+    :<div style={{background:P.card,border:"1px solid "+P.border,borderRadius:10,padding:12}}>
+      <div style={{...S.row,gap:4,marginBottom:8}}>每<input type="number" step="0.5" min="0.5" style={{...S.inp,padding:"6px",width:60,textAlign:"center"}} value={newAlarm.interval} onChange={function(e){setNewAlarm(Object.assign({},newAlarm,{interval:e.target.value}));}} />小時</div>
+      <div style={{...S.row,gap:6,marginBottom:8}}><input type="time" style={{...S.inp,padding:"8px",flex:1}} value={newAlarm.start} onChange={function(e){setNewAlarm(Object.assign({},newAlarm,{start:e.target.value}));}} /><span style={{color:P.sub}}>到</span><input type="time" style={{...S.inp,padding:"8px",flex:1}} value={newAlarm.end} onChange={function(e){setNewAlarm(Object.assign({},newAlarm,{end:e.target.value}));}} /></div>
+      <button style={{...S.btn,background:P.accent,color:"#fff",width:"100%",padding:"8px"}} onClick={addAlarmFn}>批次新增</button>
+    </div>}
+    <div style={{marginTop:16,marginBottom:16}}>
+      <div style={{fontSize:12,color:P.sub,marginBottom:8}}>常用快捷</div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:8}}>{(data.alarmPresets||[]).map(function(p){return <button key={p.id} onClick={function(){applyPreset(p);}} style={{...S.btn,background:P.card,color:P.accent,border:"1px solid "+P.border,fontSize:13,padding:"7px 14px"}}>＋ {p.label}</button>;})}</div>
+    </div>
+    {(data.alarms||[]).length>0&&<div style={{borderTop:"1px solid "+P.border,paddingTop:16}}>
+      <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}><span style={{fontSize:12,color:P.sub}}>已排定 ({data.alarms.length})</span><button onClick={function(){upd({alarms:[]});}} style={{...S.btn,background:"#fbe9e2",color:P.danger,padding:"4px 10px",fontSize:12}}>🗑️ 清除</button></div>
+      {(data.alarms||[]).slice().sort(function(a,b){return a.time.localeCompare(b.time);}).map(function(a,i){return <div key={a.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"11px 0",borderTop:i>0?"1px solid "+P.border:"none"}}>
+        <div style={{...S.row,gap:12}}><div style={{fontFamily:"monospace",fontSize:17,color:a.enabled?P.accent:P.sub,fontWeight:700}}>{a.time}</div><div style={{fontSize:14,color:a.enabled?P.text:P.sub}}>{a.label}</div></div>
+        <div style={{...S.row,gap:6}}>
+          <button onClick={function(){upd({alarms:data.alarms.map(function(x){return x.id===a.id?Object.assign({},x,{enabled:!x.enabled}):x;})});}} style={{...S.btn,background:a.enabled?P.green:P.tag,color:a.enabled?"#fff":P.sub,padding:"5px 12px",fontSize:12,borderRadius:16}}>{a.enabled?"開":"關"}</button>
+          <button onClick={function(){upd({alarms:data.alarms.filter(function(x){return x.id!==a.id;})});}} style={{...S.btn,background:"#fbe9e2",color:P.danger,padding:"5px 10px",fontSize:12}}>✕</button>
+        </div>
+      </div>;})}
+    </div>}
+  </div>
+</div>}
+
+{/* ========== 種樹 ========== */}
+{tab==="tree"&&<div>
+  {/* 花園 */}
+  {(function(){
+    var allTrees=(data.trees||[]);
+    var finishedTrees=allTrees.filter(function(t){return t.finished;});
+    var growingTrees=allTrees.filter(function(t){return !t.finished;});
+    if(!allTrees.length)return null;
+    var PTYPES={cherry:{full:"🌸"},pine:{full:"🌲"},maple:{full:"🍁"},palm:{full:"🌴"},sunflower:{full:"🌻"},rose:{full:"🌹"},cactus:{full:"🌵"},tulip:{full:"🌷"},oak:{full:"🌳"}};
+    return <div style={{margin:"16px 14px 0",background:"linear-gradient(180deg,#e8f2ec,#f0e6d6)",borderRadius:20,padding:"20px 16px",border:"1px solid "+P.green+"30"}}>
+      <div style={{fontSize:12,color:P.green,fontWeight:700,marginBottom:10,textAlign:"center",letterSpacing:1}}>🏡 我的花園</div>
+      <div style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:4,marginBottom:finishedTrees.length>0?12:0}}>
+        {allTrees.map(function(tree){
+          var pt=PTYPES[tree.plantType]||PTYPES.cherry;
+          var total=tree.tasks.length;
+          var done=tree.tasks.filter(function(t){return t.done;}).length;
+          var progress=total>0?done/total:0;
+          var stage=progress<0.01?"seed":progress<0.2?"sprout":progress<0.5?"sapling":progress<0.8?"tree":progress<1?"bigtree":"full";
+          var stageEmojis={seed:"🌰",sprout:"🌱",sapling:"🪴"};
+          var emoji=stage==="seed"||stage==="sprout"||stage==="sapling"?stageEmojis[stage]:pt.full;
+          return <div key={tree.id} style={{textAlign:"center",padding:"6px 4px",minWidth:40}}>
+            <div style={{fontSize:tree.finished?32:20,transition:"font-size .3s ease",animation:tree.finished?"float 3s ease-in-out infinite":"none"}}>{emoji}</div>
+            <div style={{fontSize:8,color:P.sub,marginTop:2,maxWidth:48,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{tree.name}</div>
+          </div>;
+        })}
+      </div>
+      {finishedTrees.length>0&&<div style={{textAlign:"center",fontSize:11,color:P.green}}>🌿 {finishedTrees.length} 棵已開花 · {growingTrees.length} 棵成長中</div>}
+    </div>;
+  })()}
+
+  {/* 新增樹 */}
+  {!showTreeForm&&<div style={{margin:"16px 14px 0"}}>
+    <button onClick={function(){setShowTreeForm(true);setNewTreeDraft({name:"",tasks:[],icon:"🌱",plantType:"cherry"});}} style={{...S.btn,width:"100%",border:"2px dashed "+P.accent+"50",background:"transparent",color:P.accent,padding:"18px",fontSize:15,fontWeight:700,borderRadius:16}}>＋ 種一棵新的樹</button>
+  </div>}
+
+  {showTreeForm&&<div style={S.sec}>
+    <div style={S.sH}><span style={S.sT}>🌱 種一棵樹</span><button onClick={function(){setShowTreeForm(false);}} style={{background:"transparent",border:"none",color:P.sub,fontSize:14,cursor:"pointer"}}>✕</button></div>
+    <div style={S.sB}>
+      <div style={{fontSize:13,color:P.sub,marginBottom:12,lineHeight:1.5}}>設定一個目標，列出要做的事。每天只會出現一件，完成後會慢慢長大。</div>
+      <div style={{marginBottom:12}}>
+        <div style={{fontSize:12,color:P.sub,marginBottom:6}}>選擇植物品種</div>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+          {[["cherry","🌸","櫻花",false],["pine","🌲","松樹",false],["maple","🍁","楓樹",false],["palm","🌴","椰子",false],["sunflower","🌻","向日葵",false],["rose","🌹","玫瑰",false],["cactus","🌵","仙人掌",false],["tulip","🌷","鬱金香",false],["oak","🌳","橡樹",false],["ginkgo","💛","銀杏",true],["lavender","💜","薰衣草",true],["lotus","🪷","蓮花",true],["bamboo","🎋","竹子",true],["peach","🌺","桃花",true]].map(function(p){
+            var sel=newTreeDraft.plantType===p[0];
+            var isPremium=p[3];
+            var unlocked=!isPremium||(data.purchased||{}).garden_pack||(data.purchased||{}).all_pack;
+            return <button key={p[0]} onClick={function(){if(!unlocked){setTab("settings");return;}setNewTreeDraft(Object.assign({},newTreeDraft,{plantType:p[0],icon:p[1]}));}} style={{...S.btn,padding:"8px 8px",fontSize:13,background:sel?P.green+"18":P.card,border:"2px solid "+(sel?P.green:P.border),borderRadius:12,display:"flex",flexDirection:"column",alignItems:"center",gap:2,minWidth:48,opacity:unlocked?1:0.5,position:"relative"}}>
+              <span style={{fontSize:20}}>{p[1]}</span>
+              <span style={{fontSize:9,color:sel?P.green:P.sub}}>{p[2]}</span>
+              {isPremium&&!unlocked&&<span style={{position:"absolute",top:-4,right:-4,fontSize:10,background:P.reward,color:"#fff",borderRadius:8,padding:"1px 4px"}}>🔒</span>}
+            </button>;
+          })}
+        </div>
+      </div>
+      <div style={{display:"flex",gap:8,marginBottom:12}}>
+        <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+          {["🎯","📚","💪","🎨","🏠","💼","🎵","🧠","❤️","🌍","💰"].map(function(ic){return <button key={ic} onClick={function(){setNewTreeDraft(Object.assign({},newTreeDraft,{icon:ic}));}} style={{...S.btn,padding:"6px 10px",fontSize:18,background:newTreeDraft.icon===ic?P.accent:P.card,border:"1px solid "+(newTreeDraft.icon===ic?P.accent:P.border),borderRadius:8}}>{ic}</button>;})}
+        </div>
+      </div>
+      <input style={{...S.inp,fontSize:16,fontWeight:700,marginBottom:12}} placeholder="目標名稱（例：學完 React）" value={newTreeDraft.name} onChange={function(e){setNewTreeDraft(Object.assign({},newTreeDraft,{name:e.target.value}));}} />
+      <div style={{fontSize:12,color:P.sub,fontWeight:700,marginBottom:8}}>每日小任務（按順序一天出現一件）</div>
+      {newTreeDraft.tasks.map(function(task,i){
+        return <div key={i} style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
+          <span style={{fontSize:12,color:P.sub,fontWeight:700,width:24,textAlign:"center"}}>{i+1}</span>
+          <div style={{flex:1,padding:"10px 14px",background:P.tag,borderRadius:10,fontSize:14}}>{task}</div>
+          <button onClick={function(){var t=newTreeDraft.tasks.slice();t.splice(i,1);setNewTreeDraft(Object.assign({},newTreeDraft,{tasks:t}));}} style={{background:"transparent",border:"none",color:P.danger,fontSize:14,cursor:"pointer"}}>✕</button>
+        </div>;
+      })}
+      <div style={{display:"flex",gap:8,marginBottom:16}}>
+        <input style={{...S.inp,flex:1}} placeholder="新增一件小任務…" value={newTreeTask} onChange={function(e){setNewTreeTask(e.target.value);}} onKeyDown={function(e){if(e.key==="Enter"&&newTreeTask.trim()){setNewTreeDraft(Object.assign({},newTreeDraft,{tasks:newTreeDraft.tasks.concat([newTreeTask.trim()])}));setNewTreeTask("");}}} />
+        <button onClick={function(){if(newTreeTask.trim()){setNewTreeDraft(Object.assign({},newTreeDraft,{tasks:newTreeDraft.tasks.concat([newTreeTask.trim()])}));setNewTreeTask("");}}} style={{...S.btn,background:P.accent,color:"#fff"}}>加入</button>
+      </div>
+      <button onClick={function(){
+        if(!newTreeDraft.name.trim()||!newTreeDraft.tasks.length)return;
+        var tree={id:"tree_"+genId(),icon:newTreeDraft.icon,plantType:newTreeDraft.plantType||"cherry",name:newTreeDraft.name,tasks:newTreeDraft.tasks.map(function(t,i){return{id:"tt_"+genId(),text:t,done:false};}),createdAt:todayStr(),currentIndex:0,completedCount:0,finished:false};
+        upd({trees:(data.trees||[]).concat([tree])});
+        setShowTreeForm(false);setNewTreeDraft({name:"",tasks:[],icon:"🌱"});setNewTreeTask("");
+      }} disabled={!newTreeDraft.name.trim()||!newTreeDraft.tasks.length}
+      style={{...S.btn,width:"100%",background:newTreeDraft.name.trim()&&newTreeDraft.tasks.length?P.green:"#c8bfb5",color:"#fff",padding:"14px",fontSize:16,fontWeight:700,borderRadius:14}}>
+        🌱 開始種樹（{newTreeDraft.tasks.length} 件任務）
+      </button>
+    </div>
+  </div>}
+
+  {/* 樹列表 */}
+  {(data.trees||[]).map(function(tree){
+    var total=tree.tasks.length;
+    var done=tree.tasks.filter(function(t){return t.done;}).length;
+    var progress=total>0?done/total:0;
+    var currentTask=!tree.finished&&tree.currentIndex<total?tree.tasks[tree.currentIndex]:null;
+    var alreadyDoneToday=(data.completedToday||[]).some(function(c){return c.text===tree.icon+" "+(currentTask&&currentTask.text?currentTask.text:"");});
+
+    var PLANT_TYPES = {
+      cherry:{name:"櫻花",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🌸",bigtree:"🌸",full:"🌸"},color:"#e8a0b0",premium:false},
+      pine:{name:"松樹",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🌲",bigtree:"🌲",full:"🌲"},color:"#4a7a5a",premium:false},
+      maple:{name:"楓樹",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🍁",bigtree:"🍁",full:"🍁"},color:"#c0613a",premium:false},
+      palm:{name:"椰子樹",stages:{seed:"🥥",sprout:"🌱",sapling:"🪴",tree:"🌴",bigtree:"🌴",full:"🌴"},color:"#7a9a3a",premium:false},
+      sunflower:{name:"向日葵",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🌻",bigtree:"🌻",full:"🌻"},color:"#d4952a",premium:false},
+      rose:{name:"玫瑰",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🌹",bigtree:"🌹",full:"🌹"},color:"#b8503a",premium:false},
+      cactus:{name:"仙人掌",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🌵",bigtree:"🌵",full:"🌵"},color:"#5a8a4a",premium:false},
+      tulip:{name:"鬱金香",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🌷",bigtree:"🌷",full:"🌷"},color:"#c07090",premium:false},
+      oak:{name:"橡樹",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🌳",bigtree:"🌳",full:"🌳"},color:"#6a5a3a",premium:false},
+      ginkgo:{name:"銀杏",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"💛",bigtree:"💛",full:"💛"},color:"#c4953a",premium:true},
+      lavender:{name:"薰衣草",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"💜",bigtree:"💜",full:"💜"},color:"#8a6aaa",premium:true},
+      lotus:{name:"蓮花",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🪷",bigtree:"🪷",full:"🪷"},color:"#d4849a",premium:true},
+      bamboo:{name:"竹子",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🎋",bigtree:"🎋",full:"🎋"},color:"#5a8a4a",premium:true},
+      peach:{name:"桃花",stages:{seed:"🌰",sprout:"🌱",sapling:"🪴",tree:"🌺",bigtree:"🌺",full:"🌺"},color:"#e0808a",premium:true}
+    };
+    var plantType=PLANT_TYPES[tree.plantType]||PLANT_TYPES.cherry;
+    var stage=progress<0.01?"seed":progress<0.2?"sprout":progress<0.5?"sapling":progress<0.8?"tree":progress<1?"bigtree":"full";
+    var treeEmoji=plantType.stages[stage];
+    var stageLabel={seed:"種子",sprout:"發芽",sapling:"成長中",tree:"茁壯中",bigtree:"快完成了",full:"開花了！"}[stage];
+
+    return <div key={tree.id} style={{...S.sec,border:tree.finished?"2px solid "+P.green:"1px solid "+P.border}}>
+      <div style={S.sH}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <span style={{fontSize:20}}>{tree.icon}</span>
+          <span style={{...S.sT,color:tree.finished?P.green:P.sub}}>{tree.name}</span>
+        </div>
+        <button onClick={function(){if(confirm("確定刪除「"+tree.name+"」？"))upd({trees:data.trees.filter(function(t){return t.id!==tree.id;})});}} style={{background:"transparent",border:"none",color:P.sub,fontSize:12,cursor:"pointer"}}>✕</button>
+      </div>
+      <div style={S.sB}>
+        {/* Tree visual */}
+        <div style={{textAlign:"center",marginBottom:16}}>
+          <div style={{fontSize:56,marginBottom:4,animation:tree.finished?"float 3s ease-in-out infinite":"none"}}>{treeEmoji}</div>
+          <div style={{fontSize:12,color:tree.finished?P.green:P.sub,fontWeight:600}}>{stageLabel}</div>
+        </div>
+
+        {/* Progress bar */}
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16}}>
+          <div style={{flex:1,height:10,background:P.tag,borderRadius:5,overflow:"hidden"}}>
+            <div style={{width:(progress*100)+"%",height:"100%",background:tree.finished?"linear-gradient(90deg,"+P.green+",#6db87a)":"linear-gradient(90deg,"+P.accent+","+P.green+")",borderRadius:5,transition:"width .5s ease"}}></div>
+          </div>
+          <span style={{fontSize:13,fontWeight:700,color:tree.finished?P.green:P.accent,whiteSpace:"nowrap"}}>{done}/{total}</span>
+        </div>
+
+        {/* Current task or finished */}
+        {tree.finished?<div style={{textAlign:"center",padding:"16px",background:P.green+"10",borderRadius:14,border:"1px solid "+P.green+"30"}}>
+          <div style={{fontSize:16,fontWeight:700,color:P.green,marginBottom:4}}>🎉 目標達成！</div>
+          <div style={{fontSize:13,color:P.sub}}>你花了 {done} 天完成了這個目標</div>
+        </div>
+
+        :currentTask?<div>
+          <div style={{fontSize:12,color:P.sub,marginBottom:8}}>📋 今天的一件事：</div>
+          <div style={{display:"flex",alignItems:"center",gap:10,padding:"14px 16px",background:alreadyDoneToday?P.green+"10":P.warmGlow,border:"1.5px solid "+(alreadyDoneToday?P.green:P.accent+"40"),borderRadius:14}}>
+            <div style={{flex:1}}>
+              <div style={{fontSize:15,fontWeight:600,color:alreadyDoneToday?P.green:P.text,textDecoration:alreadyDoneToday?"line-through":"none"}}>{currentTask.text}</div>
+              <div style={{fontSize:11,color:P.sub,marginTop:2}}>第 {tree.currentIndex+1} 件，共 {total} 件</div>
+            </div>
+            {!alreadyDoneToday&&<button onClick={function(){
+              initAudio();playSound("complete");
+              // Mark task done in tree
+              var trees=data.trees.map(function(t){
+                if(t.id!==tree.id)return t;
+                var tasks=t.tasks.slice();
+                tasks[t.currentIndex]=Object.assign({},tasks[t.currentIndex],{done:true});
+                var ni=t.currentIndex+1;
+                var isFinished=ni>=tasks.length;
+                return Object.assign({},t,{tasks:tasks,currentIndex:ni,completedCount:t.completedCount+1,finished:isFinished});
+              });
+              // Also add to completedToday
+              var today=todayStr(),hist=Object.assign({},data.completedHistory);hist[today]=(hist[today]||0)+1;
+              var newCT=data.completedToday.concat([{text:tree.icon+" "+currentTask.text,time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})}]);
+              var newTotal=(data.totalCompleted||0)+1;
+              var bestDay=data.bestDay||0, bestDayDate=data.bestDayDate;
+              if(newCT.length>bestDay){bestDay=newCT.length;bestDayDate=today;}
+              upd({trees:trees,completedToday:newCT,completedHistory:hist,totalCompleted:newTotal,bestDay:bestDay,bestDayDate:bestDayDate});
+              setShowBurst(true);setTimeout(function(){setShowBurst(false);},800);
+            }} style={{...S.btn,background:P.green,color:"#fff",padding:"10px 18px",fontSize:14,fontWeight:700,borderRadius:20}}>完成 ✓</button>}
+            {alreadyDoneToday&&<span style={{color:P.green,fontWeight:700,fontSize:14}}>✓ 今日已完成</span>}
+          </div>
+          {!alreadyDoneToday&&<div style={{textAlign:"center",marginTop:8,fontSize:12,color:P.sub}}>一天只做一件，不急 🍃</div>}
+        </div>
+
+        :<div style={{textAlign:"center",padding:"16px",color:P.sub,fontSize:13}}>沒有更多任務了</div>}
+
+        {/* Task list collapsible */}
+        {!tree.finished&&<details style={{marginTop:16}}>
+          <summary style={{fontSize:12,color:P.sub,cursor:"pointer",fontWeight:600}}>查看所有步驟 ({done}/{total})</summary>
+          <div style={{marginTop:8}}>
+            {tree.tasks.map(function(task,i){
+              var isCurrent=i===tree.currentIndex&&!tree.finished;
+              var isFuture=!task.done&&i>tree.currentIndex;
+              return <div key={task.id} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 0",borderTop:i>0?"1px solid "+P.border:"none",opacity:task.done?0.5:1}}>
+                <div style={{width:22,height:22,borderRadius:11,border:"2px solid "+(task.done?P.green:isCurrent?P.accent:P.border),background:task.done?P.green:"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                  {task.done&&<span style={{color:"#fff",fontSize:11}}>✓</span>}
+                  {isCurrent&&!task.done&&<div style={{width:8,height:8,borderRadius:4,background:P.accent}}></div>}
+                </div>
+                <span style={{flex:1,fontSize:13,color:task.done?P.sub:isCurrent?P.text:P.sub,textDecoration:task.done?"line-through":"none",fontWeight:isCurrent?600:400}}>{task.text}</span>
+                {isFuture&&<button onClick={function(){upd({trees:data.trees.map(function(t){if(t.id!==tree.id)return t;var tasks=t.tasks.slice();tasks.splice(i,1);var ni=t.currentIndex;return Object.assign({},t,{tasks:tasks});})});}} style={{background:"transparent",border:"none",color:P.danger+"80",fontSize:12,cursor:"pointer",padding:"4px",flexShrink:0}}>✕</button>}
+              </div>;
+            })}
+            {/* Add new task */}
+            <div style={{display:"flex",gap:8,marginTop:10,alignItems:"center"}}>
+              <input id={"tree-add-"+tree.id} style={{...S.inp,flex:1,padding:"8px 12px",fontSize:13}} placeholder="新增步驟…" onKeyDown={function(e){
+                if(e.key==="Enter"&&e.target.value.trim()){
+                  var txt=e.target.value.trim();
+                  upd({trees:data.trees.map(function(t){if(t.id!==tree.id)return t;return Object.assign({},t,{tasks:t.tasks.concat([{id:"tt_"+genId(),text:txt,done:false}])});})});
+                  e.target.value="";
+                }
+              }} />
+              <button onClick={function(){
+                var inp=document.getElementById("tree-add-"+tree.id);
+                if(inp&&inp.value.trim()){
+                  var txt=inp.value.trim();
+                  upd({trees:data.trees.map(function(t){if(t.id!==tree.id)return t;return Object.assign({},t,{tasks:t.tasks.concat([{id:"tt_"+genId(),text:txt,done:false}])});})});
+                  inp.value="";
+                }
+              }} style={{...S.btn,background:P.accent,color:"#fff",padding:"8px 14px",fontSize:12}}>加入</button>
+            </div>
+          </div>
+        </details>}
+      </div>
+    </div>;
+  })}
+
+  {!(data.trees||[]).length&&!showTreeForm&&<div style={{margin:"40px 14px",textAlign:"center"}}>
+    <div style={{fontSize:56,marginBottom:16}}>🌱</div>
+    <div style={{fontSize:18,fontWeight:700,color:P.accent,fontFamily:"'Noto Serif TC',serif",marginBottom:8}}>種一棵樹</div>
+    <div style={{fontSize:14,color:P.sub,lineHeight:1.6,marginBottom:24,padding:"0 20px"}}>
+      設定一個長期目標<br/>每天只做一件小事<br/>看著它慢慢長大 🌿
+    </div>
+    <button onClick={function(){setShowTreeForm(true);}} style={{...S.btn,background:P.green,color:"#fff",padding:"14px 32px",fontSize:16,fontWeight:700,borderRadius:30}}>開始種樹</button>
+  </div>}
+</div>}
+
+{/* ========== 人生格子 ========== */}
+{tab==="life"&&<div>
+  {/* 設定 */}
+  <div style={S.sec}>
+    <div style={S.sH}><span style={S.sT}>🧮 人生格子</span></div>
+    <div style={S.sB}>
+      <div style={{display:"flex",gap:12,marginBottom:16,flexWrap:"wrap"}}>
+        <div style={{flex:1,minWidth:140}}>
+          <div style={{fontSize:12,color:P.sub,marginBottom:6}}>你的生日</div>
+          <input type="date" style={{...S.inp}} value={data.lifeBirthday||""} onChange={function(e){upd({lifeBirthday:e.target.value});}} />
+        </div>
+        <div style={{flex:1,minWidth:140}}>
+          <div style={{fontSize:12,color:P.sub,marginBottom:6}}>想活到幾歲？</div>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <input type="range" min="50" max="120" value={data.lifeTargetAge||80} onChange={function(e){upd({lifeTargetAge:parseInt(e.target.value)});}} style={{flex:1,accentColor:P.accent}} />
+            <span style={{fontSize:20,fontWeight:900,color:P.accent,fontFamily:"monospace",minWidth:40,textAlign:"center"}}>{data.lifeTargetAge||80}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {data.lifeBirthday&&(function(){
+    var bp=data.lifeBirthday.split("-"), bd=new Date(+bp[0],+bp[1]-1,+bp[2]);
+    var today=new Date(); today.setHours(0,0,0,0); bd.setHours(0,0,0,0);
+    var targetAge=data.lifeTargetAge||80;
+    var deathDate=new Date(bd); deathDate.setFullYear(deathDate.getFullYear()+targetAge);
+
+    var totalDays=Math.floor((deathDate-bd)/86400000);
+    var livedDays=Math.floor((today-bd)/86400000);
+    var remainDays=Math.max(0,Math.floor((deathDate-today)/86400000));
+    var totalWeeks=Math.floor(totalDays/7);
+    var livedWeeks=Math.floor(livedDays/7);
+    var remainWeeks=Math.max(0,totalWeeks-livedWeeks);
+    var progress=Math.min(1,livedDays/totalDays);
+    var ageNow=livedDays/365.25;
+
+    // Fun stats
+    var sunrises=livedDays;
+    var meals=livedDays*3;
+    var heartbeats=Math.floor(livedDays*24*60*100);
+    var breaths=Math.floor(livedDays*24*60*16);
+    var sleepYears=Math.floor(ageNow/3);
+
+    // Tone-aware messages
+    var toneMsg = {
+      sweet:"這一週，你想為自己做什麼？ 🌸",
+      toxic:"這些格子不會等你準備好才消失。",
+      drill:"每一格都是不可再生資源。善用。"
+    }[tone]||"這一週，你想為自己做什麼？";
+
+    // Week grid: show years as rows, 52 weeks per row
+    var gridYears=targetAge;
+    var weeksPerRow=52;
+
+    return <div>
+      {/* 倒數大數字 */}
+      <div style={{margin:"16px 14px 0",background:"linear-gradient(135deg,#2e2418,#5a4a3a)",borderRadius:20,padding:"28px 24px",textAlign:"center"}}>
+        <div style={{fontSize:13,color:"#a09080",letterSpacing:2,marginBottom:8}}>你的人生還剩</div>
+        <div style={{fontSize:52,fontWeight:900,color:"#e8dfd4",fontFamily:"'Noto Serif TC',serif",letterSpacing:2,lineHeight:1}}>{remainDays.toLocaleString()}</div>
+        <div style={{fontSize:14,color:"#a09080",marginTop:4}}>天</div>
+        <div style={{display:"flex",justifyContent:"center",gap:24,marginTop:20}}>
+          <div style={{textAlign:"center"}}><div style={{fontSize:22,fontWeight:800,color:"#c8bfb5",fontFamily:"monospace"}}>{remainWeeks.toLocaleString()}</div><div style={{fontSize:11,color:"#8a7b6b"}}>週</div></div>
+          <div style={{textAlign:"center"}}><div style={{fontSize:22,fontWeight:800,color:"#c8bfb5",fontFamily:"monospace"}}>{Math.floor(remainDays/30).toLocaleString()}</div><div style={{fontSize:11,color:"#8a7b6b"}}>月</div></div>
+          <div style={{textAlign:"center"}}><div style={{fontSize:22,fontWeight:800,color:"#c8bfb5",fontFamily:"monospace"}}>{(targetAge-Math.floor(ageNow))}</div><div style={{fontSize:11,color:"#8a7b6b"}}>年</div></div>
+        </div>
+        <div style={{marginTop:20,height:6,background:"rgba(255,255,255,.1)",borderRadius:3,overflow:"hidden"}}>
+          <div style={{width:(progress*100)+"%",height:"100%",background:"linear-gradient(90deg,"+P.reward+","+P.green+")",borderRadius:3}}></div>
+        </div>
+        <div style={{fontSize:11,color:"#8a7b6b",marginTop:6}}>已度過 {Math.floor(progress*100)}%</div>
+      </div>
+
+      {/* 人生格子圖 */}
+      <div style={S.sec}>
+        <div style={S.sH}><span style={S.sT}>你的人生，每格一個月</span></div>
+        <div style={S.sB}>
+          <div style={{display:"flex",gap:10,alignItems:"center",marginBottom:12,fontSize:11,color:P.sub}}>
+            <span style={{display:"inline-flex",alignItems:"center",gap:3}}><span style={{display:"inline-block",width:10,height:10,borderRadius:2,background:P.accent}}></span> 已度過</span>
+            <span style={{display:"inline-flex",alignItems:"center",gap:3}}><span style={{display:"inline-block",width:10,height:10,borderRadius:3,background:P.reward,boxShadow:"0 0 6px "+P.reward}}></span> 現在</span>
+            <span style={{display:"inline-flex",alignItems:"center",gap:3}}><span style={{display:"inline-block",width:10,height:10,borderRadius:2,background:P.tag,border:"1px solid "+P.border}}></span> 未來</span>
+          </div>
+          <div style={{overflowX:"auto",paddingBottom:8}}>
+            <div style={{display:"flex",flexDirection:"column",gap:3}}>
+              {(function(){
+                var rows=[];
+                var livedMonths=Math.floor(ageNow*12);
+                var totalMonths=targetAge*12;
+                for(var yr=0;yr<targetAge;yr+=2){
+                  var showYr=yr;
+                  var isCurrentYear=Math.floor(ageNow)===yr||Math.floor(ageNow)===yr+1;
+                  var actualYr=isCurrentYear?Math.floor(ageNow):yr;
+                  // Show label every 10 years, or current
+                  var showLabel=yr%10===0||isCurrentYear;
+                  var startM=yr*12;
+                  // Two years = 24 months per row
+                  rows.push(<div key={yr} style={{display:"flex",alignItems:"center",gap:3}}>
+                    <span style={{fontSize:isCurrentYear?11:9,color:isCurrentYear?P.reward:yr%10===0?P.sub:P.sub+"50",width:24,textAlign:"right",flexShrink:0,fontWeight:isCurrentYear?900:yr%10===0?600:300,fontFamily:"monospace"}}>{showLabel?actualYr:""}</span>
+                    <div style={{display:"flex",gap:1.5,flexWrap:"nowrap"}}>
+                      {Array.from({length:24}).map(function(_,m){
+                        var monthNum=startM+m;
+                        if(monthNum>=totalMonths)return null;
+                        var isLived=monthNum<livedMonths;
+                        var isCurrent=monthNum===livedMonths;
+                        var sz=10;
+                        return <div key={m} style={{
+                          width:sz,height:sz,flexShrink:0,
+                          borderRadius:isCurrent?sz:2,
+                          background:isCurrent?P.reward:isLived?P.accent+"80":P.tag,
+                          border:isCurrent?"2px solid "+P.reward:isLived?"none":"1px solid "+P.border+"80",
+                          boxShadow:isCurrent?"0 0 8px "+P.reward:"none",
+                        }}></div>;
+                      })}
+                    </div>
+                    {isCurrentYear&&<span style={{fontSize:9,color:P.reward,fontWeight:700,marginLeft:3,flexShrink:0}}>← 你</span>}
+                  </div>);
+                  // Skip to current year if we're past it
+                  if(isCurrentYear&&yr!==Math.floor(ageNow))yr=Math.floor(ageNow)-1;
+                }
+                return rows;
+              })()}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 有趣的數據 */}
+      <div style={S.sec}>
+        <div style={S.sH}><span style={S.sT}>✨ 你已經…</span></div>
+        <div style={S.sB}>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+            {[
+              {emoji:"🌅",label:"看過日出",value:sunrises.toLocaleString()+" 次",sub:"(就算睡過頭也算)"},
+              {emoji:"🍽️",label:"吃了大約",value:meals.toLocaleString()+" 頓飯",sub:"(希望每頓都好吃)"},
+              {emoji:"❤️",label:"心跳了",value:(heartbeats/100000000).toFixed(1)+" 億次",sub:"(它一直在努力)"},
+              {emoji:"🌬️",label:"呼吸了",value:(breaths/1000000).toFixed(0)+" 百萬次",sub:"(每一次都算數)"},
+              {emoji:"😴",label:"睡了大約",value:sleepYears+" 年",sub:"(睡眠也是人生)"},
+              {emoji:"🌍",label:"繞太陽轉了",value:Math.floor(ageNow)+" 圈",sub:"(你是宇宙旅行者)"}
+            ].map(function(item,i){
+              return <div key={i} style={{background:P.tag,borderRadius:12,padding:"14px",textAlign:"center"}}>
+                <div style={{fontSize:24,marginBottom:4}}>{item.emoji}</div>
+                <div style={{fontSize:11,color:P.sub}}>{item.label}</div>
+                <div style={{fontSize:15,fontWeight:800,color:P.accent,marginTop:2}}>{item.value}</div>
+                <div style={{fontSize:10,color:P.sub,marginTop:2}}>{item.sub}</div>
+              </div>;
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* 語氣模式金句 */}
+      <div style={{margin:"16px 14px 0",textAlign:"center",padding:"20px",background:P.card,borderRadius:16,border:"1px solid "+P.border}}>
+        <div style={{fontSize:15,color:P.accent,fontWeight:600,fontFamily:"'Noto Serif TC',serif",lineHeight:1.6}}>{toneMsg}</div>
+      </div>
+    </div>;
+  })()}
+
+  {!data.lifeBirthday&&<div style={{margin:"40px 14px",textAlign:"center"}}>
+    <div style={{fontSize:56,marginBottom:16}}>🧮</div>
+    <div style={{fontSize:18,fontWeight:700,color:P.accent,fontFamily:"'Noto Serif TC',serif",marginBottom:8}}>人生格子</div>
+    <div style={{fontSize:14,color:P.sub,lineHeight:1.6,padding:"0 20px"}}>
+      輸入你的生日<br/>看看你的人生走到哪裡了
+    </div>
+  </div>}
+</div>}
+
+{/* ========== 回顧 ========== */}
+{tab==="stats"&&<div>
+  {/* 核心統計 */}
+  <div style={S.sec}><div style={S.sB}><div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+    <div style={{flex:1,minWidth:80,textAlign:"center",padding:"16px 8px",background:P.reward+"15",borderRadius:14}}><div style={{fontSize:32,fontWeight:900,color:P.reward,fontFamily:"'Noto Serif TC',serif"}}>{streak>0?"🔥 "+streak:"—"}</div><div style={{fontSize:11,color:P.sub,marginTop:4}}>連續天數</div></div>
+    <div style={{flex:1,minWidth:80,textAlign:"center",padding:"16px 8px",background:P.green+"15",borderRadius:14}}><div style={{fontSize:32,fontWeight:900,color:P.green,fontFamily:"'Noto Serif TC',serif"}}>{data.totalCompleted||0}</div><div style={{fontSize:11,color:P.sub,marginTop:4}}>累計完成</div></div>
+    <div style={{flex:1,minWidth:80,textAlign:"center",padding:"16px 8px",background:P.sakura+"20",borderRadius:14}}><div style={{fontSize:32,fontWeight:900,color:P.sakura,fontFamily:"'Noto Serif TC',serif"}}>{data.strategicDrops||0}</div><div style={{fontSize:11,color:P.sub,marginTop:4}}>聰明放下</div></div>
+  </div></div></div>
+
+  {/* 本週 vs 上週 */}
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>📈 本週 vs 上週</span></div>
+    <div style={S.sB}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:20}}>
+        <div style={{textAlign:"center"}}>
+          <div style={{fontSize:11,color:P.sub,marginBottom:4}}>上週</div>
+          <div style={{fontSize:28,fontWeight:900,color:P.sub,fontFamily:"monospace"}}>{weekStats.lastWeek}</div>
+        </div>
+        <div style={{fontSize:24,color:weekStats.diff>0?P.green:weekStats.diff<0?P.danger:P.sub}}>
+          {weekStats.diff>0?"↑":weekStats.diff<0?"↓":"＝"}
+        </div>
+        <div style={{textAlign:"center"}}>
+          <div style={{fontSize:11,color:P.green,fontWeight:700,marginBottom:4}}>本週</div>
+          <div style={{fontSize:28,fontWeight:900,color:P.green,fontFamily:"monospace"}}>{weekStats.thisWeek}</div>
+        </div>
+      </div>
+      {weekStats.diff!==0&&<div style={{textAlign:"center",marginTop:12,fontSize:13,color:weekStats.diff>0?P.green:P.sub}}>
+        {weekStats.diff>0?"比上週多了 "+weekStats.diff+" 件，持續進步中！ 🌱":weekStats.diff<0?"比上週少 "+Math.abs(weekStats.diff)+" 件，但每週都不一樣，沒關係的 💛":"跟上週一樣穩定！"}
+      </div>}
+    </div>
+  </div>
+
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>📊 過去 7 天</span></div>
+    <div style={S.sB}><div style={{display:"flex",gap:6,alignItems:"flex-end",height:120}}>
+      {last7.map(function(day,i){var h=day.count>0?Math.max(20,(day.count/maxL7)*90):4;var isT=day.date===todayStr();return <div key={day.date} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
+        <div style={{fontSize:12,fontWeight:700,color:day.count>0?P.green:P.sub}}>{day.count||""}</div>
+        <div style={{width:"100%",height:h,borderRadius:6,background:day.count>0?P.green:P.tag,border:isT?"2px solid "+P.accent:"none"}}></div>
+        <div style={{fontSize:11,color:isT?P.accent:P.sub,fontWeight:isT?700:400}}>{day.wd}</div>
+      </div>;})}
+    </div></div>
+  </div>
+
+  {/* 個人最佳 */}
+  {(data.bestDay||0)>0&&<div style={S.sec}><div style={S.sB}>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      <div style={{fontSize:32}}>🏅</div>
+      <div><div style={{fontSize:14,fontWeight:700,color:P.reward}}>個人最佳紀錄</div>
+      <div style={{fontSize:13,color:P.sub}}>單日完成 {data.bestDay} 件{data.bestDayDate?" ("+data.bestDayDate+")":""}</div></div>
+    </div>
+  </div></div>}
+
+  {/* 簽到紀錄 */}
+  <div style={S.sec}><div style={S.sB}>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      <div style={{fontSize:32}}>📅</div>
+      <div><div style={{fontSize:14,fontWeight:700,color:P.accent}}>簽到連續 {data.checkinStreak||0} 天</div>
+      <div style={{fontSize:13,color:P.sub}}>每天打開 app 就是一個勝利</div></div>
+    </div>
+  </div></div>
+
+  <div style={S.sec}><div style={S.sH}><span style={S.sT}>🏆 今日里程碑</span></div>
+    <div style={S.sB}>{(TONE_TEXT.milestones[data.toneMode||"sweet"]||TONE_TEXT.milestones.sweet).map(function(m,i){var reached=completedCount>=m.count;return <div key={m.count} style={{display:"flex",alignItems:"center",gap:12,padding:"12px 0",borderTop:i>0?"1px solid "+P.border:"none",opacity:reached?1:.4}}>
+      <div style={{fontSize:28,width:44,textAlign:"center"}}>{m.emoji}</div>
+      <div style={{flex:1}}><div style={{fontSize:14,fontWeight:700,color:reached?P.accent:P.sub}}>{m.title}</div><div style={{fontSize:12,color:P.sub}}>{m.msg}</div></div>
+      <div style={{fontSize:13,color:reached?P.green:P.sub,fontWeight:700}}>{reached?"✓":m.count+" 件"}</div>
+    </div>;})}</div>
+  </div>
+
+  {data.moodLog.length>0&&<div style={S.sec}><div style={S.sH}><span style={S.sT}>💭 近期心情</span></div>
+    <div style={S.sB}><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{data.moodLog.slice(-14).map(function(entry,i){return <div key={i} style={{width:36,height:36,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,background:P.tag,borderRadius:8}}>{entry.mood}</div>;})}</div></div>
+  </div>}
+</div>}
+
+{/* ========== 設定 ========== */}
+{tab==="settings"&&<div>
+  {/* 語氣模式 */}
+  <div style={S.sec}>
+    <div style={S.sH}><span style={S.sT}>🎭 語氣模式</span></div>
+    <div style={S.sB}>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+        {Object.keys(TONE_MODES).map(function(k){var m=TONE_MODES[k]; var isSel=tone===k;
+          var locked=m.premium&&!((data.purchased||{}).tone_pack||(data.purchased||{}).all_pack);
+          return <button key={k} onClick={function(){
+            if(locked){setNudgeText("🔒 需要解鎖「語氣擴充包」才能使用 "+m.label);setTimeout(function(){setNudgeText(null);},3000);return;}
+            upd({toneMode:k});setGreetMsg(getSmartGreeting(now.getHours(),k));
+          }} style={{
+            flex:"1 0 30%",minWidth:90,padding:"12px 6px",borderRadius:14,border:"2px solid "+(isSel?m.color:locked?P.border+"60":P.border),
+            background:isSel?m.bg:locked?P.tag+"80":P.card,cursor:"pointer",fontFamily:"inherit",
+            display:"flex",flexDirection:"column",alignItems:"center",gap:4,opacity:locked?0.6:1,position:"relative"
+          }}>
+            {locked&&<span style={{position:"absolute",top:6,right:6,fontSize:10}}>🔒</span>}
+            <span style={{fontSize:22}}>{m.emoji}</span>
+            <span style={{fontSize:11,fontWeight:700,color:isSel?m.color:P.text}}>{m.label}</span>
+            <span style={{fontSize:9,color:isSel?m.color+"cc":P.sub,lineHeight:1.2}}>{m.desc}</span>
+          </button>;
+        })}
+      </div>
+    </div>
+  </div>
+
+  {/* 小商店 */}
+  <div style={S.sec}>
+    <div style={S.sH}><span style={S.sT}>🛍️ 小商店</span><span style={{fontSize:11,color:P.sub}}>買斷制，永久解鎖</span></div>
+    <div style={S.sB}>
+      {[
+        {id:"garden_pack",name:"🌺 花園擴充包",desc:"解鎖稀有植物：銀杏、薰衣草、蓮花、竹子、桃花",price:"NT$60",emoji:"🌺"},
+        {id:"tone_pack",name:"🐱 語氣擴充包",desc:"解鎖貓咪模式、哲學家模式、中二模式",price:"NT$60",emoji:"🐱"},
+        {id:"theme_pack",name:"🎨 主題配色包",desc:"解鎖深夜模式、海洋色系、森林色系、櫻花色系",price:"NT$60",emoji:"🎨"},
+        {id:"all_pack",name:"👑 全部買斷",desc:"一次解鎖所有擴充包，現在和未來的",price:"NT$150",emoji:"👑"}
+      ].map(function(item){
+        var owned=(data.purchased||{})[item.id];
+        return <div key={item.id} style={{display:"flex",alignItems:"center",gap:12,padding:"14px 0",borderBottom:"1px solid "+P.border}}>
+          <div style={{fontSize:28,width:40,textAlign:"center"}}>{item.emoji}</div>
+          <div style={{flex:1}}>
+            <div style={{fontSize:14,fontWeight:700,color:P.text}}>{item.name}</div>
+            <div style={{fontSize:12,color:P.sub,marginTop:2,lineHeight:1.4}}>{item.desc}</div>
+          </div>
+          {owned?<span style={{fontSize:12,color:P.green,fontWeight:700,padding:"6px 14px",background:P.green+"15",borderRadius:20}}>已解鎖 ✓</span>
+          :<button onClick={function(){
+            /* 模擬購買 — 接上金流後替換這段 */
+            var p=Object.assign({},data.purchased||{});
+            p[item.id]=true;
+            if(item.id==="all_pack"){p.garden_pack=true;p.tone_pack=true;p.theme_pack=true;}
+            upd({purchased:p});
+            playSound("milestone");
+          }} style={{...S.btn,background:P.reward,color:"#fff",padding:"8px 16px",fontSize:13,fontWeight:700,borderRadius:20,whiteSpace:"nowrap"}}>{item.price}</button>}
+        </div>;
+      })}
+      <div style={{marginTop:12,padding:"10px 14px",background:P.tag,borderRadius:10,fontSize:11,color:P.sub,lineHeight:1.5}}>
+        💡 目前為測試模式，點擊價格即可模擬購買。接上實際金流後會跳轉到付款頁面。
+      </div>
+    </div>
+  </div>
+
+  {/* 請我喝杯咖啡 */}
+  <div style={S.sec}>
+    <div style={{padding:"24px 20px",textAlign:"center",background:"linear-gradient(135deg,#f0e6d6,#fffdf8)"}}>
+      <div style={{fontSize:40,marginBottom:8}}>☕</div>
+      <div style={{fontSize:18,fontWeight:900,color:P.accent,fontFamily:"'Noto Serif TC',serif",marginBottom:4}}>請開發者喝杯咖啡</div>
+      <div style={{fontSize:13,color:P.sub,lineHeight:1.6,marginBottom:20}}>這個 app 的所有功能都免費<br/>如果它幫到了你，一杯咖啡就是最大的鼓勵</div>
+      <div style={{display:"flex",gap:10,justifyContent:"center"}}>
+        {[
+          {emoji:"☕",label:"小杯",amount:30},
+          {emoji:"🧋",label:"中杯",amount:60},
+          {emoji:"🍰",label:"大杯+蛋糕",amount:150}
+        ].map(function(opt){
+          return <button key={opt.amount} onClick={function(){
+            /* 接上金流後替換 — 目前模擬 */
+            upd({coffeeTotal:(data.coffeeTotal||0)+opt.amount});
+            playSound("complete");
+            setNudgeText("謝謝你的 "+opt.emoji+"！開發者收到了滿滿的能量 💛");
+            setTimeout(function(){setNudgeText(null);},4000);
+          }} style={{...S.btn,flex:1,padding:"16px 8px",background:P.card,border:"2px solid "+P.reward+"40",borderRadius:16,display:"flex",flexDirection:"column",alignItems:"center",gap:6,cursor:"pointer",fontFamily:"inherit"}}>
+            <span style={{fontSize:28}}>{opt.emoji}</span>
+            <span style={{fontSize:13,fontWeight:700,color:P.accent}}>NT${opt.amount}</span>
+            <span style={{fontSize:10,color:P.sub}}>{opt.label}</span>
+          </button>;
+        })}
+      </div>
+      {(data.coffeeTotal||0)>0&&<div style={{marginTop:16,fontSize:12,color:P.reward,fontWeight:600}}>🧡 你已經贊助了 NT${data.coffeeTotal}，太感謝了！</div>}
+    </div>
+  </div>
+
+  {/* 資料管理 */}
+  <div style={S.sec}>
+    <div style={S.sH}><span style={S.sT}>🗂️ 資料管理</span></div>
+    <div style={S.sB}>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        <button onClick={function(){
+          var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+          var url=URL.createObjectURL(blob);
+          var a=document.createElement("a");a.href=url;a.download="adhd-backup-"+todayStr()+".json";a.click();URL.revokeObjectURL(url);
+        }} style={{...S.btn,flex:1,background:P.accent,color:"#fff",padding:"12px",fontSize:13,fontWeight:600}}>📤 匯出備份</button>
+        <button onClick={function(){
+          var inp=document.createElement("input");inp.type="file";inp.accept=".json";
+          inp.onchange=function(e){
+            var f=e.target.files[0];if(!f)return;
+            var r=new FileReader();
+            r.onload=function(ev){
+              try{var d=JSON.parse(ev.target.result);upd(d);setNudgeText("匯入成功！");setTimeout(function(){setNudgeText(null);},3000);}
+              catch(err){setNudgeText("匯入失敗：檔案格式錯誤");setTimeout(function(){setNudgeText(null);},3000);}
+            };
+            r.readAsText(f);
+          };
+          inp.click();
+        }} style={{...S.btn,flex:1,background:P.tag,color:P.accent,padding:"12px",fontSize:13,fontWeight:600}}>📥 匯入備份</button>
+      </div>
+      <div style={{marginTop:12,fontSize:11,color:P.sub,lineHeight:1.5}}>匯出會下載一個 JSON 檔，包含你所有的設定和紀錄。換手機時可以用匯入還原。</div>
+    </div>
+  </div>
+
+  <div style={{margin:"20px 14px",textAlign:"center",fontSize:11,color:P.sub,lineHeight:1.6}}>
+    <div>ADHD 日常管理工具 v2.0</div>
+    <div style={{marginTop:4}}>為不同規格的大腦而設計 🧠</div>
+  </div>
+</div>}
+
+<div style={{textAlign:"center",marginTop:32,fontSize:13,color:P.sub,fontFamily:"'Noto Serif TC',serif",letterSpacing:2}}>{tone==="toxic"?"你今天到底要做幾件事？ 💀":tone==="drill"?"紀律就是自由。執行。 🎖️":"你不是壞掉的，你只是不同規格 ✦"}</div>
+
+</div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
